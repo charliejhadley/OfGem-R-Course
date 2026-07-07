@@ -1,0 +1,86 @@
+  ---
+title: "Course Overview: Your Tutor"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+	echo = TRUE,
+	message = FALSE,
+	warning = FALSE
+)
+library("tidyverse")
+```
+
+# Charlie Joey Hadley `r emo::ji("wave")`
+
+I've been teaching and consulting since 2012, with a focus on:
+
+- `programming`, 
+- `r emo::ji("science")` data science `r emo::ji("science")`
+- `r emo::ji("bar_chart")` dataviz `r emo::ji("bar_chart")`
+- `r emo::ji("recycling_symbol")` reproducible research methods `r emo::ji("recycling_symbol")`
+
+Most of my students don't have a traditional computer science or STEM background - **you don't need one to do data science<sup>1</sup>**.
+
+.footnote[
+[1] Let's agree a definition of *data science* later.
+]
+
+---
+
+class: bigger-slide
+
+# What's my background?
+
+```{r timevis-martin-experience, echo = FALSE}
+library("timevis")
+library("lubridate")
+
+martins_experience <- tribble(
+  ~id, ~group, ~location, ~description, ~start, ~end,
+  1, 1, "University of Leeds", "MPhys", "2006-10-02", "2010-06-01",
+  2, 2, "University of<br> Birmingham", "Chem Eng Research", "2010-09-01", "2012-06-01",
+  3, 3, "Wolfram Research", "Tech consultant", "2012-06-01", "2015-06-01",
+  4, 4, "University of Oxford", "Founded idn.it.ox.ac.uk", "2015-08-01", "2019-04-01",
+  5, 5, "LinkedIn Learning", "Instructor", "2017-01-01", as.character(today()),
+  6, 6, "Visible Data", "Founder", "2017-01-01", as.character(today())
+) %>%
+  mutate(content = location,
+         title = description)
+
+martins_employers <- tribble(
+  ~id, ~content,
+  1, "University of<br>Leeds",
+  2, "University of<br>Birmingham", 
+  3, "Wolfram Research",
+  4, "University of<br>Oxford",
+  5, "LinkedIn Learning",
+  6, "Visible Data"
+)
+
+tv_gantt_chart <- martins_experience %>%
+  mutate(content = fct_reorder(content, id) %>% fct_rev()) %>%
+  # mutate(content = "") %>%
+  timevis(groups = martins_employers %>%
+            mutate(content = ""), width = "100%",
+          fit = TRUE)
+
+widgetframe::frameWidget(tv_gantt_chart)
+
+```
+
+.footnote[
+[1] This Gantt chart was built in R using the htmlwidget package {timevis}
+]

@@ -1,0 +1,159 @@
+---
+title: "ggplot2 Technical Details"
+subtitle: "Themes"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("gapminder")
+library("gghighlight")
+```
+
+# Where do themes fit into ggplot2?
+
+- aes() 
+
+  - Maps data columns to your charts coordinate system/aesthetics.
+
+--
+
+- geom_*()
+
+  - Uses aes() to draw things in your charts.
+
+--
+
+- scale_*()
+
+  - Modifies how aesthetics mappings appear in your chart.
+
+--
+
+- annotate()
+
+  - Allows individual geoms to be added on top of a chart
+
+--
+
+- guides() and guide_*()
+
+  - Allows customisation of guides (legends)
+
+--
+
+- theme() and theme_*() 
+
+  - ... covers everything else (but can also contain additional `scale_*()` functions)
+
+---
+
+## Built-in themes
+
+There are several themes built into `{ggplot2}` - the default is called `theme_gray()`. We can affect a number of `base` properties of these themes:
+
+.pull-left[
+```{r plot-quakes-theme-gray, fig.show='hide'}
+gg_quakes <- quakes %>% 
+  ggplot(aes(x = long,
+             y = lat)) +
+  geom_point()
+gg_quakes +
+  theme_grey(
+    base_size = 30)
+```
+
+```{r plot-quakes-theme-dark, fig.show='hide'}
+gg_quakes +
+  theme_bw(
+    base_size = 30,
+    base_family = "Courier",
+    base_line_size = 30 / 11)
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='200px', ref.label="plot-quakes-theme-gray", dpi=150}
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='200px', ref.label="plot-quakes-theme-dark", dpi=150}
+```
+]
+
+---
+
+## Changing theme components
+
+The easiest way to figure out which theme element you need to change is by using RStudio's argument autocompletion:
+
+<img src='images/theme-autocompletion.gif'/>
+
+---
+
+## Four types of theme elements
+
+| Element function | What does it do? |
+| :-- | :-- |
+| element_text() | Affects text, including: font, size, colour.<br><br>Example uses: axes labels, titles, guide text.<br><br> |
+| element_line() | Affects lines, including: thickness, length, colour.<br><br>Example uses: axes ticks, grid lines.<br><br> |
+| element_rect() | Affects rectangles, including: thickness, fill and colour.<br><br>Example uses: plot border, panel border.<br><br> |
+| element_blank() | Removes an element from a chart, for instance axes ticks. |
+
+---
+
+## Building a custom theme
+
+You have two choices:
+
+- try and find a theme close to what you want and iterate from there
+
+- use `ggthemes::theme_foundation()` and build your theme from scratch
+
+```{r}
+theme_visible_data <- function(base_size = 12){
+  
+  theme_foundation(base_size = base_size) +
+    theme(axis.ticks = element_line(size = 5), 
+          panel.grid.minor = element_blank(),
+          panel.grid.major = element_line(colour = "gray"))
+  
+}
+```
+
+---
+
+## Themes don't provide new colour schemes
+
+If you're building your own theme it's more than likely you'll want to specify a custom colour palette as well.
+
+To do *that* you'll need to build a custom `scale_*()` function.
+
+Covering this in detail is outside the scope of this course. For a complete tutorial please consult [Garrick Aden‑Buie's blogpost on the subject](https://www.garrickadenbuie.com/blog/custom-discrete-color-scales-for-ggplot2/).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

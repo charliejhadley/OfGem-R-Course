@@ -1,0 +1,276 @@
+---
+title: "Shiny app: Curve plot"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+## Shiny app: curve plot
+
+The first Shiny app we're going to build is demonstrated in the animated GIF on this slide.
+
+It introduces the following concepts:
+
+- Creating controls and inputs
+
+- Updating a dataviz when an input is changed
+
+<center><img src="images/shiny-demo_curve-plot.gif" width = "60%"/></center>
+
+---
+
+# Where should we be?
+
+Let's create a **new** project called "shiny-app_curve-plot" in the example data project:
+
+```{r, eval=FALSE}
+/example-data-projects/shiny-app_curve-plot
+```
+
+Add our template Shiny files:
+
+`ui.R`
+
+```{r, eval = FALSE}
+# Load any CSS, JavaScript or HTML dependencies you need here
+fluidPage()
+```
+
+`server.R`
+
+```{r, eval = FALSE}
+# Load packages and datasets here
+function(input, output, session){
+  # Write any code that depends on user interaction, 
+  # R code or server-side changes here.
+}
+```
+
+---
+
+# Introducing `curve`
+
+One of the simplest dataviz functions available to us is `graphics::curve()`, from base R. 
+
+It's a great choice for us to focus on how Shiny works, and not the visualisation function.
+
+```{r, out.width="350px"}
+curve(x^3, from = -5, to = 5)
+```
+
+---
+
+## Add our dropdown menu to ui.R
+
+Our Shiny app has a dropdown menu in it, which is created with `selectInput()`.
+
+Let's add that to our `ui.R` file:
+
+```{r, eval = FALSE}
+fluidPage(
+  selectInput("exponent",
+              label = "Exponent",
+              choices = 1:5)
+)
+```
+
+---
+
+## Create our curve plot in server.R
+
+To send our dataviz from the **server** to the **client**, we need to add it to the `output` object:
+
+```{r, eval = FALSE}
+function(input, output, session){
+  output$curve_plot <- 
+}
+```
+
+--
+
+We need to choose an appropriate `render*` function so that the `ui.R` can display our content correctly, always use `{}` in the first argument of a `render*` function.
+
+```{r, eval = FALSE}
+function(input, output, session){
+  output$curve_plot <- renderPlot({
+    curve(x^3, from = -5, to = 5)
+  })
+}
+```
+
+---
+
+## Output our chart on the client-side
+
+We've prepared the server to send an appropriately formatted plot to the client, but we also need to choose the correct `*Output` function to display the content:
+
+```{r, eval = FALSE}
+fluidPage(
+  selectInput("exponent",
+              label = "Exponent",
+              choices = 1:5),
+  plotOutput("curve_plot")
+)
+```
+
+---
+
+## Using `input` values in charts
+
+The selected value from our dropdown menu is available to us in the server function as `input$exponent`.
+
+Let's update our `server.R` script to put `x^input$exponent`:
+
+```{r, eval = FALSE}
+function(input, output, session){
+  output$curve_plot <- renderPlot({
+    curve(x^input$exponent, from = -5, to = 5)
+  })
+}
+```
+
+<br>
+
+... and let's run the app.
+
+---
+class: inverse, center, middle
+
+# Diagnosing and fixing the error in our app
+
+---
+
+# Why do you think we get this error?
+
+<br>
+<br>
+
+<center><img src="images/shiny_curve-plot_error_non-numeric-argument.png" width = "100%"/></center>
+
+---
+
+## Diagnosing errors in Shiny
+
+If you're from a software dev background you might ask "how can I debug a Shiny app?".  If (and only if) you are a software dev, I invite you to read the documentation for [the `reactlog` package](https://rstudio.github.io/reactlog/).
+
+--
+
+For the rest of us, the simplest approach is to `print()` stuff to the console inside of our `render*()` function.
+
+```{r, eval = FALSE}
+function(input, output, session){
+  output$curve_plot <- renderPlot({
+{{    print(input$exponent) }}
+    curve(x^input$exponent, from = -5, to = 5)
+  })
+}
+```
+
+... run the app, can you tell what the issue is now?
+
+---
+
+## selectInput() always converts values to strings
+
+The `selectInput()` control deliberately converts your input to strings<sup>1</sup> to protect the server against potentially malicious attacks.
+
+<br>
+
+<caption>Image Credit: Randal Monroe, https://xkcd.com/327</caption>
+<center><img src="images/exploits_of_a_mom.png" width = "100%"/></center>
+
+.footnote[
+[1]: If you're unsure what a string is, and want to ask - **please do ask**.
+]
+
+---
+
+## Final shiny app
+
+Here's how our final Shiny app looks:
+
+`ui.R`
+
+```{r, eval = FALSE}
+fluidPage(
+  selectInput("exponent",
+              label = "Exponent",
+              choices = 1:5),
+  plotOutput("curve_plot")
+)
+```
+
+`server.R`
+
+```{r, eval = FALSE}
+function(input, output, session){
+  output$curve_plot <- renderPlot({
+{{    curve(x^as.integer(input$exponent), from = -5, to = 5) }}
+  })
+}
+```
+
+---
+
+## How our app works (I)
+
+<center><img src="images/shiny_multiple_files.png" width = "100%"/></center>
+
+---
+
+## How our app works (II)
+
+<center><img src="images/shiny_multiple_files_input.png" width = "100%"/></center>
+
+---
+
+## How our app works (III)
+
+<center><img src="images/shiny_multiple_files_output.png" width = "100%"/></center>
+
+
+
+---
+
+## How does Shiny *really* work?
+
+Much of the Shiny library simply provides wrappers for writing HTML:
+
+```{r}
+library(shiny)
+fluidPage()
+```
+
+```{HTML}
+<div class="container-fluid"></div>
+```
+
+
+Interactive portions of a Shiny app also include JavaScript, which is awaiting a value from the server.
+
+```{r, eval = FALSE}
+selectInput("my_input_name", "label", choices = c("a","b"), selected = "a")
+```
+
+```{HTML}
+<div class="form-group shiny-input-container">
+  <label class="control-label" for="thisVar">label</label>
+  <div>
+    <select id="thisVar"><option value="1" selected>1</option>
+<option value="2">2</option>
+<option value="3">3</option></select>
+    <script type="application/json" data-for="thisVar" data-nonempty="">{}</script>
+  </div>
+</div>
+```
+
+This provides a clue as to how to `htmlwidget` visualisations are included Shiny apps.
+</div>
+

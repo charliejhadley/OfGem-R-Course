@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+  <head>
+    <title>Ordering charts with factors</title>
+    <meta charset="utf-8" />
+    <meta name="author" content="Charlie Joey Hadley" />
+    <script src="libs/header-attrs-2.17/header-attrs.js"></script>
+    <script src="libs/htmlwidgets-1.5.4/htmlwidgets.js"></script>
+    <script src="libs/jquery-3.5.1/jquery.min.js"></script>
+    <script src="libs/proj4js-2.3.15/proj4.js"></script>
+    <link href="libs/highcharts-9.3.1/css/motion.css" rel="stylesheet" />
+    <script src="libs/highcharts-9.3.1/highcharts.js"></script>
+    <script src="libs/highcharts-9.3.1/highcharts-3d.js"></script>
+    <script src="libs/highcharts-9.3.1/highcharts-more.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/stock.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/map.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/data.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/exporting.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/offline-exporting.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/drilldown.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/item-series.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/overlapping-datalabels.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/annotations.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/export-data.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/funnel.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/heatmap.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/treemap.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/sankey.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/dependency-wheel.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/organization.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/solid-gauge.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/streamgraph.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/sunburst.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/vector.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/wordcloud.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/xrange.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/tilemap.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/venn.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/gantt.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/timeline.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/parallel-coordinates.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/bullet.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/coloraxis.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/dumbbell.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/lollipop.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/series-label.js"></script>
+    <script src="libs/highcharts-9.3.1/plugins/motion.js"></script>
+    <script src="libs/highcharts-9.3.1/custom/reset.js"></script>
+    <script src="libs/highcharts-9.3.1/modules/boost.js"></script>
+    <script src="libs/highchart-binding-0.9.4/highchart.js"></script>
+    <script src="libs/plotly-binding-4.10.0/plotly.js"></script>
+    <script src="libs/typedarray-0.1/typedarray.min.js"></script>
+    <link href="libs/crosstalk-1.2.0/css/crosstalk.min.css" rel="stylesheet" />
+    <script src="libs/crosstalk-1.2.0/js/crosstalk.min.js"></script>
+    <link href="libs/plotly-htmlwidgets-css-2.5.1/plotly-htmlwidgets.css" rel="stylesheet" />
+    <script src="libs/plotly-main-2.5.1/plotly-latest.min.js"></script>
+    <link rel="stylesheet" href="www/default.css" type="text/css" />
+    <link rel="stylesheet" href="www/default-fonts.css" type="text/css" />
+    <link rel="stylesheet" href="www/visible-data-style.css" type="text/css" />
+  </head>
+  <body>
+    <textarea id="source">
+class: center, middle, inverse, title-slide
+
+.title[
+# Ordering charts with factors
+]
+.subtitle[
+## Why do we need factors?
+]
+.author[
+### Charlie Joey Hadley
+]
+
+---
+
+
+
+# {ggplot2} has a organisation problem
+
+This is currently a bad chart. We can fix it by doing two things:
+
+- Order the bars from longest to shortest
+
+- Order the marital statuses in either size or intrinsic order
+
+.pull-left[
+
+```r
+gss_cat %&gt;% 
+  count(partyid, marital) %&gt;% 
+  ggplot(aes(x = n,
+             y = partyid,
+             fill = marital)) +
+  geom_col() +
+  theme_gray(base_size = 20)
+```
+]
+
+.pull-right[
+&lt;img src="01_why-do-we-need-factors_files/figure-html/unnamed-chunk-2-1.png" height="400px" /&gt;
+]
+
+---
+
+# So do plotly and highcharter...
+
+.pull-left[
+<div id="htmlwidget-d96c5e4c1d365ee97bdb" style="width:504px;height:504px;" class="highchart html-widget"></div>
+<script type="application/json" data-for="htmlwidget-d96c5e4c1d365ee97bdb">{"x":{"hc_opts":{"chart":{"reflow":true},"title":{"text":null},"yAxis":{"title":{"text":"n"},"type":"linear"},"credits":{"enabled":false},"exporting":{"enabled":false},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0,"showInLegend":true,"stacking":"normal"},"treemap":{"layoutAlgorithm":"squarified"},"scatter":{"marker":{"symbol":"circle"}}},"series":[{"name":"No answer","data":[{"partyid":"No answer","marital":"No answer","n":5,"y":5,"name":"No answer"},{"partyid":"Strong republican","marital":"No answer","n":2,"y":2,"name":"Strong republican"},{"partyid":"Not str republican","marital":"No answer","n":1,"y":1,"name":"Not str republican"},{"partyid":"Independent","marital":"No answer","n":4,"y":4,"name":"Independent"},{"partyid":"Ind,near dem","marital":"No answer","n":2,"y":2,"name":"Ind,near dem"},{"partyid":"Not str democrat","marital":"No answer","n":1,"y":1,"name":"Not str democrat"},{"partyid":"Strong democrat","marital":"No answer","n":2,"y":2,"name":"Strong democrat"}],"type":"bar"},{"name":"Never married","data":[{"partyid":"No answer","marital":"Never married","n":35,"y":35,"name":"No answer"},{"partyid":"Other party","marital":"Never married","n":117,"y":117,"name":"Other party"},{"partyid":"Strong republican","marital":"Never married","n":286,"y":286,"name":"Strong republican"},{"partyid":"Not str republican","marital":"Never married","n":597,"y":597,"name":"Not str republican"},{"partyid":"Ind,near rep","marital":"Never married","n":413,"y":413,"name":"Ind,near rep"},{"partyid":"Independent","marital":"Never married","n":1181,"y":1181,"name":"Independent"},{"partyid":"Ind,near dem","marital":"Never married","n":812,"y":812,"name":"Ind,near dem"},{"partyid":"Not str democrat","marital":"Never married","n":1035,"y":1035,"name":"Not str democrat"},{"partyid":"Strong democrat","marital":"Never married","n":940,"y":940,"name":"Strong democrat"}],"type":"bar"},{"name":"Separated","data":[{"partyid":"No answer","marital":"Separated","n":9,"y":9,"name":"No answer"},{"partyid":"Other party","marital":"Separated","n":11,"y":11,"name":"Other party"},{"partyid":"Strong republican","marital":"Separated","n":56,"y":56,"name":"Strong republican"},{"partyid":"Not str republican","marital":"Separated","n":60,"y":60,"name":"Not str republican"},{"partyid":"Ind,near rep","marital":"Separated","n":55,"y":55,"name":"Ind,near rep"},{"partyid":"Independent","marital":"Separated","n":198,"y":198,"name":"Independent"},{"partyid":"Ind,near dem","marital":"Separated","n":96,"y":96,"name":"Ind,near dem"},{"partyid":"Not str democrat","marital":"Separated","n":126,"y":126,"name":"Not str democrat"},{"partyid":"Strong democrat","marital":"Separated","n":132,"y":132,"name":"Strong democrat"}],"type":"bar"},{"name":"Divorced","data":[{"partyid":"No answer","marital":"Divorced","n":29,"y":29,"name":"No answer"},{"partyid":"Other party","marital":"Divorced","n":68,"y":68,"name":"Other party"},{"partyid":"Strong republican","marital":"Divorced","n":306,"y":306,"name":"Strong republican"},{"partyid":"Not str republican","marital":"Divorced","n":422,"y":422,"name":"Not str republican"},{"partyid":"Ind,near rep","marital":"Divorced","n":283,"y":283,"name":"Ind,near rep"},{"partyid":"Independent","marital":"Divorced","n":661,"y":661,"name":"Independent"},{"partyid":"Ind,near dem","marital":"Divorced","n":399,"y":399,"name":"Ind,near dem"},{"partyid":"Not str democrat","marital":"Divorced","n":601,"y":601,"name":"Not str democrat"},{"partyid":"Strong democrat","marital":"Divorced","n":614,"y":614,"name":"Strong democrat"}],"type":"bar"},{"name":"Widowed","data":[{"partyid":"No answer","marital":"Widowed","n":16,"y":16,"name":"No answer"},{"partyid":"Other party","marital":"Widowed","n":26,"y":26,"name":"Other party"},{"partyid":"Strong republican","marital":"Widowed","n":210,"y":210,"name":"Strong republican"},{"partyid":"Not str republican","marital":"Widowed","n":231,"y":231,"name":"Not str republican"},{"partyid":"Ind,near rep","marital":"Widowed","n":118,"y":118,"name":"Ind,near rep"},{"partyid":"Independent","marital":"Widowed","n":270,"y":270,"name":"Independent"},{"partyid":"Ind,near dem","marital":"Widowed","n":157,"y":157,"name":"Ind,near dem"},{"partyid":"Not str democrat","marital":"Widowed","n":354,"y":354,"name":"Not str democrat"},{"partyid":"Strong democrat","marital":"Widowed","n":425,"y":425,"name":"Strong democrat"}],"type":"bar"},{"name":"Married","data":[{"partyid":"No answer","marital":"Married","n":60,"y":60,"name":"No answer"},{"partyid":"Don't know","marital":"Married","n":1,"y":1,"name":"Don't know"},{"partyid":"Other party","marital":"Married","n":171,"y":171,"name":"Other party"},{"partyid":"Strong republican","marital":"Married","n":1454,"y":1454,"name":"Strong republican"},{"partyid":"Not str republican","marital":"Married","n":1721,"y":1721,"name":"Not str republican"},{"partyid":"Ind,near rep","marital":"Married","n":922,"y":922,"name":"Ind,near rep"},{"partyid":"Independent","marital":"Married","n":1805,"y":1805,"name":"Independent"},{"partyid":"Ind,near dem","marital":"Married","n":1033,"y":1033,"name":"Ind,near dem"},{"partyid":"Not str democrat","marital":"Married","n":1573,"y":1573,"name":"Not str democrat"},{"partyid":"Strong democrat","marital":"Married","n":1377,"y":1377,"name":"Strong democrat"}],"type":"bar"}],"xAxis":{"type":"category","title":{"text":"partyid"},"categories":null}},"theme":{"chart":{"backgroundColor":"transparent"},"colors":["#7cb5ec","#434348","#90ed7d","#f7a35c","#8085e9","#f15c80","#e4d354","#2b908f","#f45b5b","#91e8e1"]},"conf_opts":{"global":{"Date":null,"VMLRadialGradientURL":"http =//code.highcharts.com/list(version)/gfx/vml-radial-gradient.png","canvasToolsURL":"http =//code.highcharts.com/list(version)/modules/canvas-tools.js","getTimezoneOffset":null,"timezoneOffset":0,"useUTC":true},"lang":{"contextButtonTitle":"Chart context menu","decimalPoint":".","downloadCSV":"Download CSV","downloadJPEG":"Download JPEG image","downloadPDF":"Download PDF document","downloadPNG":"Download PNG image","downloadSVG":"Download SVG vector image","downloadXLS":"Download XLS","drillUpText":"◁ Back to {series.name}","exitFullscreen":"Exit from full screen","exportData":{"annotationHeader":"Annotations","categoryDatetimeHeader":"DateTime","categoryHeader":"Category"},"hideData":"Hide data table","invalidDate":null,"loading":"Loading...","months":["January","February","March","April","May","June","July","August","September","October","November","December"],"noData":"No data to display","numericSymbolMagnitude":1000,"numericSymbols":["k","M","G","T","P","E"],"printChart":"Print chart","resetZoom":"Reset zoom","resetZoomTitle":"Reset zoom level 1:1","shortMonths":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"shortWeekdays":["Sat","Sun","Mon","Tue","Wed","Thu","Fri"],"thousandsSep":" ","viewData":"View data table","viewFullscreen":"View in full screen","weekdays":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}},"type":"chart","fonts":[],"debug":false},"evals":[],"jsHooks":[]}</script>
+]
+
+.pull-right[
+<div id="htmlwidget-9409593be5a7852e76ed" style="width:504px;height:504px;" class="plotly html-widget"></div>
+<script type="application/json" data-for="htmlwidget-9409593be5a7852e76ed">{"x":{"visdat":{"17e0b17d9f3c2":["function () ","plotlyVisDat"]},"cur_data":"17e0b17d9f3c2","attrs":{"17e0b17d9f3c2":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"bar","x":{},"y":{},"color":{},"inherit":true}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"barmode":"stack","xaxis":{"domain":[0,1],"automargin":true,"title":"n"},"yaxis":{"domain":[0,1],"automargin":true,"title":"partyid","type":"category","categoryorder":"array","categoryarray":["No answer","Don't know","Other party","Strong republican","Not str republican","Ind,near rep","Independent","Ind,near dem","Not str democrat","Strong democrat"]},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"type":"bar","x":[5,2,1,4,2,1,2],"y":["No answer","Strong republican","Not str republican","Independent","Ind,near dem","Not str democrat","Strong democrat"],"orientation":"h","name":"No answer","marker":{"color":"rgba(102,194,165,1)","line":{"color":"rgba(102,194,165,1)"}},"textfont":{"color":"rgba(102,194,165,1)"},"error_y":{"color":"rgba(102,194,165,1)"},"error_x":{"color":"rgba(102,194,165,1)"},"xaxis":"x","yaxis":"y","frame":null},{"type":"bar","x":[35,117,286,597,413,1181,812,1035,940],"y":["No answer","Other party","Strong republican","Not str republican","Ind,near rep","Independent","Ind,near dem","Not str democrat","Strong democrat"],"orientation":"h","name":"Never married","marker":{"color":"rgba(252,141,98,1)","line":{"color":"rgba(252,141,98,1)"}},"textfont":{"color":"rgba(252,141,98,1)"},"error_y":{"color":"rgba(252,141,98,1)"},"error_x":{"color":"rgba(252,141,98,1)"},"xaxis":"x","yaxis":"y","frame":null},{"type":"bar","x":[9,11,56,60,55,198,96,126,132],"y":["No answer","Other party","Strong republican","Not str republican","Ind,near rep","Independent","Ind,near dem","Not str democrat","Strong democrat"],"orientation":"h","name":"Separated","marker":{"color":"rgba(141,160,203,1)","line":{"color":"rgba(141,160,203,1)"}},"textfont":{"color":"rgba(141,160,203,1)"},"error_y":{"color":"rgba(141,160,203,1)"},"error_x":{"color":"rgba(141,160,203,1)"},"xaxis":"x","yaxis":"y","frame":null},{"type":"bar","x":[29,68,306,422,283,661,399,601,614],"y":["No answer","Other party","Strong republican","Not str republican","Ind,near rep","Independent","Ind,near dem","Not str democrat","Strong democrat"],"orientation":"h","name":"Divorced","marker":{"color":"rgba(231,138,195,1)","line":{"color":"rgba(231,138,195,1)"}},"textfont":{"color":"rgba(231,138,195,1)"},"error_y":{"color":"rgba(231,138,195,1)"},"error_x":{"color":"rgba(231,138,195,1)"},"xaxis":"x","yaxis":"y","frame":null},{"type":"bar","x":[16,26,210,231,118,270,157,354,425],"y":["No answer","Other party","Strong republican","Not str republican","Ind,near rep","Independent","Ind,near dem","Not str democrat","Strong democrat"],"orientation":"h","name":"Widowed","marker":{"color":"rgba(166,216,84,1)","line":{"color":"rgba(166,216,84,1)"}},"textfont":{"color":"rgba(166,216,84,1)"},"error_y":{"color":"rgba(166,216,84,1)"},"error_x":{"color":"rgba(166,216,84,1)"},"xaxis":"x","yaxis":"y","frame":null},{"type":"bar","x":[60,1,171,1454,1721,922,1805,1033,1573,1377],"y":["No answer","Don't know","Other party","Strong republican","Not str republican","Ind,near rep","Independent","Ind,near dem","Not str democrat","Strong democrat"],"orientation":"h","name":"Married","marker":{"color":"rgba(255,217,47,1)","line":{"color":"rgba(255,217,47,1)"}},"textfont":{"color":"rgba(255,217,47,1)"},"error_y":{"color":"rgba(255,217,47,1)"},"error_x":{"color":"rgba(255,217,47,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.2,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+
+]
+
+
+---
+
+## Dataviz depend on R's categorical data structure
+
+Data visualisation packages need to know how to order aesthetics. Without any additional information the most sensible option is alphabetic ordering.
+
+Fortunately, base R has a categorical data structure called `factor()` that gives all of the flexibility that we need to order our charts.
+
+
+
+
+
+
+
+    </textarea>
+<style data-target="print-only">@media screen {.remark-slide-container{display:block;}.remark-slide-scaler{box-shadow:none;}}</style>
+<script src="https://remarkjs.com/downloads/remark-latest.min.js"></script>
+<script src="https://platform.twitter.com/widgets.js"></script>
+<script>var slideshow = remark.create({
+"highlightStyle": "github",
+"highlightLines": true,
+"countIncrementalSlides": true
+});
+if (window.HTMLWidgets) slideshow.on('afterShowSlide', function (slide) {
+  window.dispatchEvent(new Event('resize'));
+});
+(function(d) {
+  var s = d.createElement("style"), r = d.querySelector(".remark-slide-scaler");
+  if (!r) return;
+  s.type = "text/css"; s.innerHTML = "@page {size: " + r.style.width + " " + r.style.height +"; }";
+  d.head.appendChild(s);
+})(document);
+
+(function(d) {
+  var el = d.getElementsByClassName("remark-slides-area");
+  if (!el) return;
+  var slide, slides = slideshow.getSlides(), els = el[0].children;
+  for (var i = 1; i < slides.length; i++) {
+    slide = slides[i];
+    if (slide.properties.continued === "true" || slide.properties.count === "false") {
+      els[i - 1].className += ' has-continuation';
+    }
+  }
+  var s = d.createElement("style");
+  s.type = "text/css"; s.innerHTML = "@media print { .has-continuation { display: none; } }";
+  d.head.appendChild(s);
+})(document);
+// delete the temporary CSS (for displaying all slides initially) when the user
+// starts to view slides
+(function() {
+  var deleted = false;
+  slideshow.on('beforeShowSlide', function(slide) {
+    if (deleted) return;
+    var sheets = document.styleSheets, node;
+    for (var i = 0; i < sheets.length; i++) {
+      node = sheets[i].ownerNode;
+      if (node.dataset["target"] !== "print-only") continue;
+      node.parentNode.removeChild(node);
+    }
+    deleted = true;
+  });
+})();
+// add `data-at-shortcutkeys` attribute to <body> to resolve conflicts with JAWS
+// screen reader (see PR #262)
+(function(d) {
+  let res = {};
+  d.querySelectorAll('.remark-help-content table tr').forEach(tr => {
+    const t = tr.querySelector('td:nth-child(2)').innerText;
+    tr.querySelectorAll('td:first-child .key').forEach(key => {
+      const k = key.innerText;
+      if (/^[a-z]$/.test(k)) res[k] = t;  // must be a single letter (key)
+    });
+  });
+  d.body.setAttribute('data-at-shortcutkeys', JSON.stringify(res));
+})(document);
+(function() {
+  "use strict"
+  // Replace <script> tags in slides area to make them executable
+  var scripts = document.querySelectorAll(
+    '.remark-slides-area .remark-slide-container script'
+  );
+  if (!scripts.length) return;
+  for (var i = 0; i < scripts.length; i++) {
+    var s = document.createElement('script');
+    var code = document.createTextNode(scripts[i].textContent);
+    s.appendChild(code);
+    var scriptAttrs = scripts[i].attributes;
+    for (var j = 0; j < scriptAttrs.length; j++) {
+      s.setAttribute(scriptAttrs[j].name, scriptAttrs[j].value);
+    }
+    scripts[i].parentElement.replaceChild(s, scripts[i]);
+  }
+})();
+(function() {
+  var links = document.getElementsByTagName('a');
+  for (var i = 0; i < links.length; i++) {
+    if (/^(https?:)?\/\//.test(links[i].getAttribute('href'))) {
+      links[i].target = '_blank';
+    }
+  }
+})();
+// adds .remark-code-has-line-highlighted class to <pre> parent elements
+// of code chunks containing highlighted lines with class .remark-code-line-highlighted
+(function(d) {
+  const hlines = d.querySelectorAll('.remark-code-line-highlighted');
+  const preParents = [];
+  const findPreParent = function(line, p = 0) {
+    if (p > 1) return null; // traverse up no further than grandparent
+    const el = line.parentElement;
+    return el.tagName === "PRE" ? el : findPreParent(el, ++p);
+  };
+
+  for (let line of hlines) {
+    let pre = findPreParent(line);
+    if (pre && !preParents.includes(pre)) preParents.push(pre);
+  }
+  preParents.forEach(p => p.classList.add("remark-code-has-line-highlighted"));
+})(document);</script>
+
+<script>
+slideshow._releaseMath = function(el) {
+  var i, text, code, codes = el.getElementsByTagName('code');
+  for (i = 0; i < codes.length;) {
+    code = codes[i];
+    if (code.parentNode.tagName !== 'PRE' && code.childElementCount === 0) {
+      text = code.textContent;
+      if (/^\\\((.|\s)+\\\)$/.test(text) || /^\\\[(.|\s)+\\\]$/.test(text) ||
+          /^\$\$(.|\s)+\$\$$/.test(text) ||
+          /^\\begin\{([^}]+)\}(.|\s)+\\end\{[^}]+\}$/.test(text)) {
+        code.outerHTML = code.innerHTML;  // remove <code></code>
+        continue;
+      }
+    }
+    i++;
+  }
+};
+slideshow._releaseMath(document);
+</script>
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+(function () {
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src  = 'https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-MML-AM_CHTML';
+  if (location.protocol !== 'file:' && /^https?:/.test(script.src))
+    script.src  = script.src.replace(/^https?:/, '');
+  document.getElementsByTagName('head')[0].appendChild(script);
+})();
+</script>
+  </body>
+</html>

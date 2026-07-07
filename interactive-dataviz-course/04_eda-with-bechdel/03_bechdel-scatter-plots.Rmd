@@ -1,0 +1,206 @@
+---
+title: "Exploratory Data Analysis (EDA) with ggplot2 and others"
+subtitle: "Scatter plots of the bechdel dataset"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+background-color: #def3f7
+
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("highcharter")
+```
+
+
+# `r emo::ji("memo")` Where are we?
+<p style='color:purple;margin-top:-40px'>You should be in the <strong>eda-basics</strong> project</p>
+
+We're continuing to work in the `eda-basics` project, and adding code to the `bechdel-eda.R` script.
+
+---
+
+# Charting options
+
+```{r}
+bechdel %>%
+  filter(complete.cases(.),
+         domgross_2013 < 0.75E9) %>%
+  ggplot(aes(x = budget_2013, y = domgross_2013)) +
+  geom_point(aes(colour = binary)) +
+  theme_bw(base_size = 12) +
+  scale_x_continuous(labels = scales::dollar_format(scale = 1E-6, suffix = " Million"),
+                     expand = expansion(mult = c(0, 0), add = c(2000000, 2000000))
+                     ) +
+  scale_y_continuous(labels = scales::dollar_format(scale = 1E-9, suffix = " Billion"),
+                     expand = expansion(mult = c(0, 0), add = c(4000000, 4000000))) +
+  scale_colour_brewer(palette = "Set2", name = "Passed Bechdel Test?") +
+  labs(x = "Budget ($ 2013)",
+       y = "Domestic Gross ($ 2013")
+```
+
+```{r}
+library("scales")
+bechdel_formatted <- bechdel %>% 
+  select(contains("budget"), contains("gross"), title, clean_test) %>% 
+  mutate(budget_2013_formatted = dollar(budget_2013,
+                                        scale = 1E-6,
+                                        accuracy = 1,
+                                        suffix = " Million"),
+         domgross_2013_formatted = dollar(domgross_2013,
+                                          scale = 1E-6,
+                                          accuracy = 3,
+                                          suffix = " Million")) 
+
+bechdel_formatted %>% 
+  hchart(type = "scatter",
+         hcaes(
+           x = budget_2013,
+           y = domgross_2013,
+           group = clean_test
+         )) %>% 
+  hc_xAxis(labels = list(formatter = JS("function(){
+    return ('$' + this.value / 1000000 + ' M')
+   }")),
+           title = list(text = "Budget ($ 2013)")) %>% 
+  hc_yAxis(labels = list(formatter = JS("function(){
+    return ('$' + this.value / 1000000000 + ' B')
+   }")),
+           title = list(text = "Domestic Gross ($ 2013)")) %>% 
+   hc_tooltip(pointFormat = "<b>{point.title}</b> <br> 
+             Budget: {point.budget_2013_formatted} <br> 
+             Domestic Gross: {point.domgross_2013_formatted}")
+
+```
+
+
+---
+class: bigger-slide
+# ggplot2 basics (I)
+
+The start of a `ggplot2` is supplying data to the `ggplot()` function:
+
+```{r out.width="300px"}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot()
+```
+
+---
+class: bigger-slide
+# ggplot2 basics (II)
+
+We now need to map the columns of our dataset to the aesthetics of our `{ggplot2}` chart using the `aes()` function:
+
+.pull-left[
+```{r, eval=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013))
+```
+]
+
+.pull-right[
+<center>
+```{r, out.width="250px", echo=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013))
+```
+</center>
+]
+<br>
+<br>
+The aesthetics of our chart can also be thought of as the **coordinate system**, which we will use to add **geoms** to our chart
+
+---
+class: bigger-slide
+# + geom_point()
+
+The `ggplot2` package outdates the `%>%` operator.
+
+We need to use `+` to add layers to our charts:
+
+.pull-left[
+```{r, eval=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013)) +
+  geom_point()
+```
+
+Note that we could have defined the aesthetics specifically within `geom_point()`
+
+```{r, eval=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot() +
+  geom_point(aes(x = budget_2013,
+             y = domgross_2013))
+```
+
+]
+
+.pull-right[
+<center>
+```{r, out.width="100%", echo=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013)) +
+  geom_point()
+```
+</center>
+]
+
+---
+class: bigger-slide
+# + labs()
+
+Charts need labels, they don't make sense without them.
+
+The `labs()` function is the most flexible way to do this:
+
+.pull-left[
+```{r, eval=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013)) +
+  geom_point() +
+  labs(x = "Budget ($ 2013)",
+       y = "Domestic gross turnover",
+       title = "Budget vs turnover")
+```
+]
+
+.pull-right[
+<center>
+```{r, out.width="450px", echo=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013)) +
+  geom_point() +
+  labs(x = "Budget ($ 2013)",
+       y = "Domestic gross turnover",
+       title = "Budget vs turnover")
+```
+</center>
+]
+

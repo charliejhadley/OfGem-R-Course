@@ -1,0 +1,247 @@
+---
+title: "Ordering {highcharter} with factors"
+subtitle: "{forcats} and {highcharter}"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("gghighlight")
+library("highcharter")
+library("gapminder")
+library("patchwork")
+```
+
+# Stacked bar chart in highcharter
+
+`{highcharter}` is fussy and requires the following to create horizontal bar charts:
+
+.pull-left[
+- `type = "bar"`
+
+- `y` must be a continuous variable
+
+- `x` must be a discrete variable
+
+<hr>
+
+To stack these bars we use:
+
+`stacking = "stack"`
+]
+
+.pull-right[
+
+```{r, eval=FALSE}
+gss_cat %>% 
+  count(partyid, marital) %>% 
+  hchart(
+    type = "bar",
+    hcaes(
+      y = n,
+      x = partyid,
+      group = marital
+    ),
+    stacking = "stack"
+  )
+```
+
+]
+
+---
+
+## Can we use the data from before?
+
+Let's try...
+
+.pull-left[
+```{r, eval=FALSE}
+gss_cat_factored %>% 
+  hchart(
+    type = "bar",
+    hcaes(x = partyid,
+          y = n,
+          group = marital),
+    stacking = "stack"
+  )
+```
+
+]
+
+.pull-right[
+```{r, echo=FALSE}
+
+gss_cat_counted <- gss_cat %>% 
+  mutate(partyid = fct_recode(partyid, 
+                              "Democrat" = "Not str democrat",
+                              "Democrat" = "Strong democrat",
+                              "Republican" = "Not str republican",
+                              "Republican" = "Strong republican",
+                              "Indendent" = "Ind,near dem",
+                              "Indendent" = "Ind,near rep")) %>% 
+  count(partyid, marital) %>% 
+  group_by(partyid) %>% 
+  mutate(total_in_party = sum(n)) %>% 
+  ungroup()
+
+gss_cat_factored <- gss_cat_counted %>% 
+  mutate(partyid = fct_reorder(partyid, total_in_party))
+
+gss_cat_factored %>% 
+  hchart(
+    type = "bar",
+    hcaes(x = partyid,
+          y = n,
+          group = marital),
+    stacking = "stack"
+  )
+```
+
+]
+
+---
+
+## Does {highcharter} need the rows to be ordered?
+
+That's not enough.
+
+.pull-left[
+```{r, eval=FALSE}
+gss_cat_factored %>% 
+  hchart(
+    type = "bar",
+    hcaes(x = partyid,
+          y = n,
+          group = marital),
+    stacking = "stack"
+  )
+```
+
+]
+
+.pull-right[
+```{r, echo=FALSE}
+gss_cat_counted <- gss_cat %>% 
+  mutate(partyid = fct_recode(partyid, 
+                              "Democrat" = "Not str democrat",
+                              "Democrat" = "Strong democrat",
+                              "Republican" = "Not str republican",
+                              "Republican" = "Strong republican",
+                              "Indendent" = "Ind,near dem",
+                              "Indendent" = "Ind,near rep")) %>% 
+  count(partyid, marital) %>% 
+  group_by(partyid) %>% 
+  mutate(total_in_party = sum(n)) %>% 
+  ungroup()
+
+gss_cat_factored <- gss_cat_counted %>% 
+  mutate(partyid = fct_reorder(partyid, total_in_party))
+
+gss_cat_factored %>% 
+  arrange(desc(total_in_party)) %>%
+  hchart(
+    type = "bar",
+    hcaes(x = partyid,
+          y = n,
+          group = marital),
+    stacking = "stack"
+  )
+```
+
+]
+
+---
+
+## {highcharter} needs explicit 0 values
+
+The data as it stands has implicit 0 values:
+
+- No one from the "Ind,near rep" party gave "No answer"
+
+- Only one person answered "don't know" for their party affiliation.
+
+For {highcharter} to work correctly we need to fill in these values with **explicit** zeroes.
+
+---
+
+## complete()
+
+The `{tidyr}` function `complete()` simplifies the creation of explicit missing values.
+
+```{r}
+gss_infilled <- gss_cat %>% 
+  mutate(partyid = fct_recode(partyid, 
+                              "Democrat" = "Not str democrat",
+                              "Democrat" = "Strong democrat",
+                              "Republican" = "Not str republican",
+                              "Republican" = "Strong republican",
+                              "Indendent" = "Ind,near dem",
+                              "Indendent" = "Ind,near rep")) %>% 
+  count(partyid, marital) %>% 
+  complete(partyid, nesting(marital), fill = list(n = 0))
+```
+
+> You can grab this code from here https://gist.githubusercontent.com/charliejhadley/60a72a2500c457eda5381566884bc6fb/raw/896c289e830321b39a6692c9c85da0bf72fd310c/gss_inflilled.R
+
+---
+
+## Combining everything together
+
+> Please obtain the code from https://gist.github.com/charliejhadley/60a72a2500c457eda5381566884bc6fb#file-ordered-highchart-r
+
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+gss_infilled <- gss_cat %>% 
+  mutate(partyid = fct_recode(partyid, 
+                              "Democrat" = "Not str democrat",
+                              "Democrat" = "Strong democrat",
+                              "Republican" = "Not str republican",
+                              "Republican" = "Strong republican",
+                              "Indendent" = "Ind,near dem",
+                              "Indendent" = "Ind,near rep")) %>% 
+  count(partyid, marital) %>% 
+  complete(partyid, nesting(marital), fill = list(n = 0))
+
+gss_factored <- gss_infilled %>% 
+  group_by(partyid) %>% 
+  mutate(total_in_party = sum(n)) %>% 
+  ungroup() %>% 
+  mutate(partyid = fct_reorder(partyid, total_in_party))
+
+
+marital_ordering <- tibble(
+  marital = c("Never married", "Married", "Divorced", "Separated", "Widowed", "No answer")
+) %>% 
+  mutate(marital_order = row_number())
+
+gss_factored %>% 
+  left_join(marital_ordering) %>% 
+  mutate(marital = fct_reorder(marital, marital_order))%>% 
+  arrange(desc(total_in_party)) %>% 
+  hchart(
+    type = "bar",
+    hcaes(
+      y = n,
+      x = partyid,
+      group = marital
+    )
+  ) %>% 
+  hc_plotOptions(series = list(stacking = "normal")) %>% 
+  hc_legend(reversed = TRUE) %>% 
+  hc_tooltip(shared = TRUE)%>% 
+  hc_size(height = 400)
+
+```
+
+
+

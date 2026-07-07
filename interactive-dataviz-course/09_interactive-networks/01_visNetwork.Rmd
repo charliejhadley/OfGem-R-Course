@@ -1,0 +1,100 @@
+---
+title: "visNetwork"
+subtitle: "Networks and Graphs"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+# visNetwork
+
+There are a few different `htmlwidgets` for visualising networks/graph, but the most flexible is `visNetwork`.
+
+The `visNetwork` library binds to the `visjs` JavaScript library, which has a dedicated component for graph.
+
+---
+
+# visNetwork is fussy
+
+Unlike most other visualisation libraries, `visNetwork` depends on users using specific column names for specific aesthetics in your networks.
+
+.pull-left[
+## Node Columns
+- **id**: unique identifier
+
+- **label**: displayed under nodes
+
+- **title**: tooltip for nodes
+]
+
+.pull-right[
+## Edges Columns
+- **from**: edge points out of node
+- **to**: edge points into node
+]
+---
+
+# Example
+
+.pull-left[
+```{r}
+library("tidyverse")
+library("visNetwork")
+
+nodes <- tibble(
+  id = 1:5,
+  label = letters[1:5]
+)
+
+edges <- tibble(
+  from = 5:1,
+  to = 1:5
+)
+```
+]
+
+.pull-right[
+```{r}
+visNetwork(nodes, edges)
+```
+```{r, echo = FALSE, fig.width=20}
+widgetframe::frameWidget(visNetwork(nodes, edges) %>% visIgraphLayout(randomSeed = 5))
+```
+]
+
+---
+
+# Where should we be working?
+
+Please open the `got-network.Rproj` file in the following folder:
+
+```{r, echo=TRUE,eval=FALSE}
+/example-data-projects/got-network
+```
+
+---
+
+# Tasks to complete
+
+- Create unique ids for each individual in the network
+
+- Create a `tibble` containing the nodes
+
+- Create a `tibble` containing the edges
+
+- Visualise this data with `visNetwork(nodes, edges)`
+
+---
+
+# visIgraphLayout
+
+The layout algorithms built into `visNetwork` are, unfortunately, painfully slow to use. 
+
+Thankfully, it's much faster if we use `visIgraphLayout`. My advice is to **always** pipe your `visNetwork` output into `visIgraphLayout`.

@@ -1,0 +1,112 @@
+---
+title: "sf objects"
+author: "Martin John Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+# Where should we be?
+
+Let's create a **new** project in the course materials folder:
+
+```{r, eval=FALSE}
+/example-data-projects
+```
+
+Let's call the project "convert-tibbles-to-sf" and create a script file `quakes_sf.R`
+
+---
+
+# Loading sf
+
+When we load `sf` there's a message telling us that everything has worked succesfully
+
+    library("sf")
+    #> Linking to GEOS 3.6.1, GDAL 2.1.3, proj.4 4.9.3
+
+It's a good idea to also load the `tidyverse` so we can take advantage of `tibbles`.
+
+```{r, eval = TRUE}
+library("tidyverse")
+library("sf")
+```
+
+---
+
+# quakes
+
+There's a useful dataset from the `datasets` package for demoing how to work with sf objects.
+
+The `dataset` package is part of base R and is where `mtcars`, `iris` and the other standard example datasets come from.
+
+Before creating an `sf` object, let's convert the `data.frame` to a `tibble`:
+
+```{r}
+quakes_tib <- quakes %>%
+  as_tibble()
+quakes_tib %>%
+  head()
+```
+
+---
+
+# st_as_sf
+
+The `st_as_sf` function converts "foreign objects" to `sf`.
+
+We **need** to tell the function which columns contain the `longitude` and `latitude` coordinates.
+
+- You **absolutely positively NEED** to give the columns in the longitdue, latitude order.
+
+```{r}
+quakes_sf <- quakes_tib %>%
+  st_as_sf(coords = c("long", "lat"))
+quakes_sf
+```
+
+---
+
+# sf objects
+
+`sf` are `data.frames` (or preferably, `tibbles`) that contain additional `geometry` column which contains all of the GIS information about that row of the data (or earthquake, in our example data) 
+
+```{r}
+class(quakes_sf)
+```
+
+```{r}
+quakes_sf$geometry
+```
+
+---
+
+# WGS and CRS
+
+Advanced GIS operations require more than a simple projection, they require what we call a **World Geodetic System**.
+
+The current standard WGS for Earth is called WGS84, often this is instead referred to as "4326". This is the identifier WGS84 provided by the *European Petroleum Survey Group* ([EPSG](https://epsg.io/4326)).
+
+Use `st_set_crs` to set the CRS:
+
+```{r}
+quakes_sf <- quakes_sf %>%
+  st_set_crs(4326)
+quakes_sf$geometry
+```
+
+---
+
+# Closing down the project
+
+This project we've created is a useful reminder of how you can create `sf` objects that contain geographic points (or locations).
+
+We'll come back to the project briefly.
+

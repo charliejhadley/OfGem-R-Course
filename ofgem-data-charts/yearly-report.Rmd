@@ -1,0 +1,21 @@
+---
+params:
+  year: 2000
+title: "`r params$year` Report"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library("tidyverse")
+```
+
+In this year our costs looked like this
+
+```{r message=FALSE, warning=FALSE}
+read_csv("data-raw/large-legacy-suppliers-d.csv") |> 
+  filter(Category == params$year) |> 
+  knitr::kable()
+```
+
+# Detailed section

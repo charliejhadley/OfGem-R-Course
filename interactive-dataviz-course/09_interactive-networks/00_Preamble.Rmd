@@ -1,0 +1,314 @@
+---
+title: "Interactive data visualisations with htmlwidgets and Shiny"
+subtitle: "Networks and Graphs"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r, include=FALSE}
+knitr::opts_chunk$set(fig.width=10, fig.height=6, fig.path='Figs/',
+                      echo=FALSE, warning=FALSE, message=FALSE)
+```
+
+# Networks and Graph
+
+Networks and graph are two words for the same type of data - a collection of nodes/vertices and edges.
+
+Graph are **not** charts.
+
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+library("tidyverse")
+library("tidygraph")
+library("ggraph")
+library("RColorBrewer")
+
+got_nodes <- read_csv("data/GoT_nodes.csv")
+got_edges <- read_csv("data/GoT_edges.csv")
+
+superculture_colours <- tibble(
+  superculture = unique(got_nodes$superculture),
+  color = brewer.pal(12, "Paired")
+)
+
+got_nodes <- got_nodes %>%
+  left_join(superculture_colours) %>%
+  mutate(group = superculture)
+
+got_network <- tbl_graph(nodes = got_nodes, edges = got_edges)
+
+gg_got_network <- ggraph(got_network) +
+  geom_edge_link() +
+  geom_node_point(aes(color = superculture)) +
+  scale_color_brewer(palette = "Set3") +
+  theme_graph()
+
+
+ggsave("ggsaves/gg_got_network.png",
+         plot = gg_got_network,
+         width = 7,
+         height = 4)
+knitr::include_graphics("ggsaves/gg_got_network.png")
+```
+
+---
+
+# Nodes/Vertices
+
+The nodes/vertices of a graph are *things* that have attributes - for instance, individuals in a social network and their ancestory.
+
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+gg_got_nodes <- ggraph(got_network) +
+  # geom_edge_link() +
+  geom_node_point(aes(color = superculture)) +
+  scale_color_brewer(palette = "Set3") +
+  theme_graph()
+
+
+ggsave("ggsaves/gg_got_nodes.png",
+         plot = gg_got_nodes,
+         width = 7,
+         height = 4)
+knitr::include_graphics("ggsaves/gg_got_nodes.png")
+```
+
+---
+
+# Edges (Undirected)
+
+Undirected edges communicate only that there is a connection between two vertices.
+
+```{r}
+example_nodes <- tribble(
+  ~id, ~name,
+  1, "Jo",
+  2, "Charlie",
+  3, "Jude",
+  4, "Leslie"
+)
+
+example_edges <- tribble(
+  ~from, ~to, ~type,
+  1, 2, "friend",
+  2, 1, "acquaintance",
+  3, 4, "friend",
+  3, 4, "colleague",
+  4, 1, "boss",
+  2, 4, "enemy",
+  2, 3, "friend"
+)
+```
+
+```{r}
+set.seed(1)
+gg_undirected_link <- tbl_graph(nodes = example_nodes, edges = example_edges) %>%
+  ggraph() + 
+  # geom_edge_link() +
+  geom_edge_link(aes(start_cap = label_rect(node1.name),
+                       end_cap = label_rect(node2.name))) +
+  geom_node_text(aes(label = name)) + 
+  theme_graph()
+
+ggsave("ggsaves/gg_undirected_link.png",
+         plot = gg_undirected_link,
+         width = 7,
+         height = 4)
+knitr::include_graphics("ggsaves/gg_undirected_link.png")
+
+```
+
+---
+
+# Edges (Directed)
+
+Directed edges communicate the direction of flow between vertices.
+
+```{r}
+set.seed(4)
+gg_directed_fan <- tbl_graph(nodes = example_nodes, edges = example_edges) %>%
+  ggraph() + 
+  # geom_edge_link() +
+  geom_edge_fan(aes(start_cap = label_rect(node1.name),
+                       end_cap = label_rect(node2.name),
+                    label = type), 
+                angle_calc = 'along',
+                label_dodge = unit(3, 'mm'),
+                   arrow = arrow(length = unit(5, 'mm'))) +
+  geom_node_text(aes(label = name)) + 
+  theme_graph()
+
+ggsave("ggsaves/gg_directed_fan.png",
+         plot = gg_directed_fan,
+         width = 7,
+         height = 4.5)
+knitr::include_graphics("ggsaves/gg_directed_fan.png")
+```
+
+---
+# Network layouts are largely aesthetic
+
+In general, the relative position of nodes within a network visualisation does not provide material information about the importance of that node.
+
+The next four slides contain a network diagram of exactly the same data but with very different layouts.
+
+---
+
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+library("tidyverse")
+library("igraphdata")
+library("tidygraph")
+library("ggraph")
+library("RColorBrewer")
+library("network")
+
+got_nodes <- read_csv("data/GoT_nodes.csv")
+got_edges <- read_csv("data/GoT_edges.csv")
+
+superculture_colours <- tibble(
+  superculture = unique(got_nodes$superculture),
+  color = brewer.pal(12, "Paired")
+)
+
+got_nodes <- got_nodes %>%
+  left_join(superculture_colours) %>%
+  mutate(group = superculture)
+
+got_network <- tbl_graph(nodes = got_nodes, edges = got_edges)
+```
+
+```{r, echo = FALSE}
+got_layout_nicely <- create_layout(got_network, layout = 'igraph', algorithm = 'nicely')
+
+gg_got_nicely <- ggraph(got_layout_nicely) +
+  geom_edge_link(colour = '#4286f4', alpha = 0.2)  +
+  geom_node_point(aes(color = superculture), size = 2) +
+  scale_color_brewer(palette = "Set3") +
+  theme_graph()
+ 
+ ggsave("ggsaves/gg_got_nicely.png",
+       gg_got_nicely,
+       width = 8,
+       height = 7)
+knitr::include_graphics("ggsaves/gg_got_nicely.png")
+```
+
+---
+
+```{r, echo = FALSE}
+got_layout_star<- create_layout(got_network, layout = 'igraph', algorithm = 'star')
+
+gg_got_star <- ggraph(got_layout_star) +
+  geom_edge_link(colour = '#4286f4', alpha = 0.2)  +
+  geom_node_point(aes(color = superculture), size = 2) +
+  scale_color_brewer(palette = "Set3") +
+  theme_graph()
+ 
+ ggsave("ggsaves/gg_got_star.png",
+       gg_got_star,
+       width = 8,
+       height = 7)
+knitr::include_graphics("ggsaves/gg_got_star.png")
+```
+
+---
+
+```{r, echo = FALSE}
+got_layout_gem <- create_layout(got_network, layout = 'igraph', algorithm = 'gem')
+
+gg_got_gem <- ggraph(got_layout_gem) +
+  geom_edge_link(colour = '#4286f4', alpha = 0.2)  +
+  geom_node_point(aes(color = superculture), size = 2) +
+  scale_color_brewer(palette = "Set3") +
+  theme_graph()
+ 
+ ggsave("ggsaves/gg_got_gem.png",
+       gg_got_gem,
+       width = 8,
+       height = 7)
+knitr::include_graphics("ggsaves/gg_got_gem.png")
+```
+
+---
+
+```{r, echo = FALSE}
+got_layout_randomly <- create_layout(got_network, layout = 'igraph', algorithm = 'randomly')
+
+gg_got_randomly <- ggraph(got_layout_randomly) +
+  geom_edge_link(colour = '#4286f4', alpha = 0.2) + 
+  geom_node_point(aes(color = superculture), size = 2) +
+  scale_color_brewer(palette = "Set3") +
+  theme_graph()
+ 
+ ggsave("ggsaves/gg_got_randomly.png",
+       gg_got_randomly,
+       width = 8,
+       height = 7)
+knitr::include_graphics("ggsaves/gg_got_randomly.png")
+```
+
+---
+
+# Network layouts are largely aesthetic
+
+Most layout algorithms use non-deterministic physics simulations to decide on the end position of nodes.
+
+This is why the same network produced on two different computers (or at two different points in time) look different to one another.
+
+.pull-left[
+```{r, echo = FALSE}
+got_layout_nicely_1 <- create_layout(got_network, layout = 'igraph', algorithm = 'nicely')
+
+gg_got_nicely_1 <- ggraph(got_layout_nicely_1) +
+  geom_edge_link(colour = '#4286f4', alpha = 0.2)  +
+  geom_node_point(aes(color = superculture), size = 2, show.legend = FALSE) +
+  scale_color_brewer(palette = "Set3") +
+  theme_graph()
+ 
+ ggsave("ggsaves/gg_got_nicely_1.png",
+       gg_got_nicely_1,
+       width = 5,
+       height = 5)
+knitr::include_graphics("ggsaves/gg_got_nicely_1.png")
+```
+]
+
+.pull-right[
+```{r, echo = FALSE}
+got_layout_nicely_2 <- create_layout(got_network, layout = 'igraph', algorithm = 'nicely')
+
+gg_got_nicely_2 <- ggraph(got_layout_nicely_2) +
+  geom_edge_link(colour = '#4286f4', alpha = 0.2)  +
+  geom_node_point(aes(color = superculture), size = 2, show.legend = FALSE) +
+  scale_color_brewer(palette = "Set3") +
+  theme_graph()
+ 
+ ggsave("ggsaves/gg_got_nicely_2.png",
+       gg_got_nicely_2,
+       width = 5,
+       height = 5)
+knitr::include_graphics("ggsaves/gg_got_nicely_2.png")
+```
+
+]
+
+---
+
+# What are we going to cover?
+
+We will cover the following:
+
+- Visualising graph with the `visNetwork` library
+
+---
+
+# What won't we cover?
+
+We will not cover any graph theory mathematics.
+

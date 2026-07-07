@@ -1,0 +1,197 @@
+---
+title: "Course Overview: <br>What are we going to cover?"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+	echo = TRUE,
+	message = FALSE,
+	warning = FALSE
+)
+```
+
+# ggplot2: A Grammar of Graphics
+
+`{ggplot2}` is an incredibly powerful and flexible tool for building static dataviz.
+
+We can build (almost)<sup>1</sup> **any** static chart we can conceive of.
+ 
+```{r, echo=FALSE, fig.height=4, fig.width=10, message=FALSE, warning=FALSE, dpi=150, cache=TRUE}
+library("tidyverse")
+library("lubridate")
+library("patchwork")
+library("fivethirtyeight")
+
+gg_iris_scatter <- iris %>%
+  ggplot(aes(x = Petal.Length,
+             y = Sepal.Length)) +
+  geom_point() +
+  labs(x = "", y = "") +
+  theme_bw()
+
+gg_economics_line <- economics_long %>%
+  ggplot() +
+  geom_line(aes(date, value01, colour = variable), show.legend = FALSE) +
+  labs(x = "", y = "") +
+  theme_bw()
+
+
+gg_marital_bar <- gss_cat %>%
+  count(marital) %>%
+  mutate(
+    marital = fct_anon(marital, prefix = "type "),
+    marital = fct_reorder(marital, n)) %>%
+  ggplot() +
+  geom_col(aes(x = marital, y = n)) +
+  coord_flip() +
+  labs(x = "", y = "") +
+  theme_bw()
+
+mtlong <- reshape2::melt(mtcars)
+
+
+gg_quakes_histogram <- ggplot(quakes) +
+  geom_histogram(aes(x = mag)) +
+  labs(x = "", y = "") +
+  theme_bw()
+
+gg_bechden_violin <- bechdel %>%
+  filter(domgross_2013 < 1e9) %>%
+  # filter(domgross_2013 >= 1e6) %>%
+  ggplot() +
+  geom_violin(aes(x = clean_test,
+                  y = domgross_2013),
+              fill = "orange") +
+  coord_flip() +
+  labs(x = "", y = "") +
+  theme_bw()
+
+gg_diamonds_histogram <- ggplot(mtlong, aes(value)) + facet_wrap(~variable, scales = 'free_x') +
+  geom_histogram(binwidth = function(x) 2 * IQR(x) / (length(x)^(1/3))) +
+  labs(x = "", y = "") +
+  theme_bw()
+# ggsave("gg-saves/gg-iris-scatter.png",
+#        gg_iris_scatter)
+# ggsave("gg-saves/gg-economics-line.png",
+#        gg_economics_line)
+
+bump_data <- tribble(
+  ~response, ~year, ~within_year_rank,
+  "Yes", 2019, 1,
+  "Maybe", 2019, 2,
+  "No", 2019, 3,
+  "Unsure", 2019, 4,
+  "Unsure", 2016, 1,
+  "No", 2016, 2,
+  "Maybe", 2016, 3,
+  "Yes", 2016, 4,
+  "Yes", 2017, 3,
+  "No", 2017, 2,
+  "Unsure", 2017, 1,
+  "Maybe", 2017, 4,
+  "No", 2018, 1,
+  "Yes", 2018, 2,
+  "Maybe", 2018, 4,
+  "Unsure", 2018, 3
+)
+gg_bump <- bump_data %>%
+  ggplot(aes(x = year, y = within_year_rank, group = response)) +
+    geom_line(aes(color = response), size = 2) +
+    geom_point(aes(color = response), size = 4) +
+    geom_point(color = "#FFFFFF", size = 1) +
+    scale_y_reverse(breaks = 1:nrow(bump_data)) +
+    scale_x_continuous(breaks = unique(bump_data$year), minor_breaks = unique(bump_data$year)) +
+  coord_cartesian(ylim = c(1, length(unique(bump_data$response)))) +
+  theme_bw() +
+  theme(axis.ticks.y = element_blank(),
+        axis.text.y = element_blank()) +
+  labs(x = "", y = "") 
+
+
+gg_iris_scatter + gg_economics_line + gg_marital_bar + plot_layout(ncol = 3) + 
+  gg_quakes_histogram + gg_bechden_violin + gg_bump
+
+```
+
+
+
+.footnote[
+[1] - Dual y-axis charts must be transformations of one another ([for good reasons](https://stackoverflow.com/a/3101876/1659890))
+]
+
+---
+
+# ggplot2: Charts are built, not chosen
+
+.pull-left[
+The most common workflow for dataviz tools is:
+
+1. Choose the chart we want
+
+1. Find the charting function for that chart
+
+1. Specify the options/attributes/style of the chart
+]
+
+.pull-right[
+
+But in `{ggplot2}`, things are much different:
+
+1. Choose the chart we want
+
+1. Ensure the **data** contains the necessary structure for our chart
+
+1. Build up a chart by mapping our data to the **aesthetics** of the chart
+
+1. Customise the chart **scales** and **theme**.
+
+]
+---
+
+# ggplot2: aesthetics, scales and themes
+
+In order to feel confident with `{ggplot2}` you need to understand the difference between:
+
+- aesthetics
+
+- scales
+
+- themes
+
+We're going to build **many** different charts in this course, but the focus won't be *how to make chart X*.
+
+Instead we're going to focus on **problem solving using the `{ggplot2}` grammar of graphics**.
+
+---
+
+# Prerequisite skills to build ggplot2 charts
+
+Before we can develop those skills, you **must** have these skills:
+
+- Confidence with general R syntax (brackets, arguments, lists and data.frames/tibbles)
+
+- Comfort with installing, loading and using R packages
+
+- Ability to import datasets into R with the `tidyverse`
+
+- A technical understanding of long vs wide formatted data
+
+- Experience in transforming between wide and long formatted data<sup>1</sup>
+
+We will build up these skills as we build progressively more complex `{ggplot2}` charts.
+
+.footnote[
+[1] Using the `{dplyr}` and `{tidyr}` packages from the `tidyverse`.
+]

@@ -1,0 +1,172 @@
+---
+title: "Ordering {plotly} with factors"
+subtitle: "{forcats} and {pltoly}"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("gghighlight")
+library("gapminder")
+library("patchwork")
+```
+
+# Setting up our data (I)
+
+Let's start by counting how individuals are grouped into marital and political groups:
+
+```{r}
+gss_cat %>% 
+  count(partyid, marital)
+```
+
+---
+
+# Setting uo our data (II)
+
+Now we need to calculate how many total individuals belong to each party:
+
+```{r}
+gss_cat_counted <- gss_cat %>% 
+  count(partyid, marital) %>% 
+  group_by(partyid) %>% 
+  mutate(total_in_party = sum(n)) %>% 
+  ungroup()
+gss_cat_counted
+```
+
+---
+
+# Stacked bar charts with plotly
+
+.pull-left[
+`barmode` controls how bars are placed.
+
+`hovermode` allows for hover text to be grouped.
+
+```{r, eval=FALSE}
+gss_cat_counted %>% 
+  plot_ly() %>% 
+  add_trace(type = "bar",
+            y = ~partyid,
+            x = ~n,
+            color = ~marital) %>% 
+  layout(barmode = "stack",
+         hovermode = "y unified")
+```
+]
+
+.pull-right[
+```{r, echo=FALSE}
+library("plotly")
+gss_cat_counted %>% 
+  plot_ly() %>% 
+  add_trace(type = "bar",
+            y = ~partyid,
+            x = ~n,
+            color = ~marital) %>% 
+  layout(barmode = "stack",
+         hovermode = "y unified")
+```
+]
+
+---
+
+# fct_reorder()
+
+```{r}
+gss_cat_factored <- gss_cat_counted %>% 
+  mutate(partyid = fct_reorder(partyid, total_in_party))
+```
+
+```{r, echo=FALSE}
+gss_cat_factored %>% 
+  plot_ly(height = '350px') %>% 
+  add_trace(type = "bar",
+            y = ~partyid,
+            x = ~n,
+            color = ~marital) %>% 
+  layout(barmode = "stack")
+```
+
+---
+
+## Manually changing levels with fct_recode()
+
+It's often necessary to recode categorical variables - for instance grouping together "Not str democrat" and "Strong democrat".
+
+This can be done with `fct_recode()`
+
+```{r, eval=FALSE}
+mutate(partyid = fct_recode(partyid, 
+                              "Democrat" = "Not str democrat",
+                              "Democrat" = "Strong democrat",
+                              "Republican" = "Not str republican",
+                              "Republican" = "Strong republican",
+                              "Indendent" = "Ind,near dem",
+                              "Indendent" = "Ind,near rep")
+```
+
+> Where should this code be placed in our current workflow?
+
+The code for this to work can be accesses from https://gist.github.com/charliejhadley/60a72a2500c457eda5381566884bc6fb
+
+---
+
+## Reordering marital levels (I)
+
+Often in these charts you want to provide a custom order for the legend. The simplest method is as follows:
+
+```{r}
+marital_ordering <- tibble(
+  marital = c("Never married", "Married", "Divorced", 
+              "Separated", "Widowed", "No answer")
+) %>% 
+  mutate(marital_order = row_number())
+```
+
+```{r}
+gss_cat_factored %>% 
+  left_join(marital_ordering) %>% 
+  mutate(marital = fct_reorder(marital, marital_order))
+```
+
+---
+
+## plotly legend weirdness
+
+.pull-left[
+<img src='images/plotly-legend-weirdness.png'/>
+]
+
+.pull-right[
+Slightly confusingly, in a stacked bar chart plotly sets the legend order to `"reversed"`.
+
+To undo this we need to change the traceorder to `"normal"`
+
+```{r, eval=FALSE}
+layout(barmode = "stack",
+       legend = list(
+         traceorder = "normal")
+       )
+```
+
+]
+
+
+
+
+
+
+

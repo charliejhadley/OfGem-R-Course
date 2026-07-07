@@ -1,0 +1,129 @@
+---
+title: "Exploratory Data Analysis (EDA) with ggplot2"
+subtitle: "Faceting in ggplot2"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+background-color: #def3f7
+
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+```
+# `r emo::ji("memo")` Task: Introducing faceting 
+<p style='color:purple;margin-top:-40px'>You should be in the <strong>eda-basics</strong> project</p>
+
+We're going to look at using faceting to compare datasets split by a categorical variable.
+
+We'll look at `dataset::airquality` first, and then look at visualising the `bechdel` dataset.
+
+1. Create a script file called `facet-wrap.R`.
+
+---
+
+# datasets::airquality
+
+The `airquality` dataset contains air quality measurements from New York in 1973 from May to September:
+
+```{r}
+airquality
+```
+
+---
+
+# Compare airquality by month
+
+Let's try to use a scatter plot to compare airquality measurements by month
+
+.pull-left[
+```{r, eval=FALSE}
+airquality %>%
+  ggplot(aes(x = Day, 
+             y = Temp, 
+             colour = Month)) +
+  geom_point()
+```
+]
+
+.pull-right[
+```{r, out.width="300px", echo=FALSE}
+airquality %>%
+  ggplot(aes(x = Day, 
+             y = Temp, 
+             colour = Month)) +
+  geom_point()
+```
+]
+
+**Question:** Why do we get a `scale_colour_gradient()` for the `Month` variable?
+
+---
+class: bigger-slide
+### as.character(Month)
+
+We can use `as.character()` so that `{ggplot2}` uses a categorical/discrete colour scale:
+
+```{r, fig.asp=0.3}
+airquality %>%
+  ggplot(aes(x = Day, 
+             y = Temp, 
+             colour = as.character(Month))) +
+  geom_point()
+```
+
+**Question:** How could we make it easier to compare variation within each month?
+
+---
+class:bigger-slide
+# facet_wrap()
+
+```{r, eval=FALSE}
+airquality %>%
+  ggplot(aes(x = Day, 
+             y = Temp, 
+             colour = as.character(Month))) +
+  geom_point() +
+  facet_wrap(~ Month)
+```
+
+.pull-left[
+`facet_wrap()` must be provided with a *formula* using the infix operator `~`
+
+`~` is called "tilde" 
+
+How else could we customise this chart?
+]
+
+.pull-right[
+```{r, fig.asp=0.7, echo=FALSE}
+airquality %>%
+  ggplot(aes(x = Day, 
+             y = Temp, 
+             colour = as.character(Month))) +
+  geom_point() +
+  facet_wrap(~ Month)
+```
+]
+
+
+
+
+
+
+
+
+
+
+

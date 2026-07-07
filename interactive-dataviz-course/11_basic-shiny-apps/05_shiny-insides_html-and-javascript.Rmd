@@ -1,0 +1,106 @@
+---
+title: "Shiny insides: HTML and JavaScript"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+
+## How does Shiny *really* work?
+
+Much of the Shiny library simply provides wrappers for writing HTML:
+
+```{r}
+library(shiny)
+fluidPage()
+```
+
+```{HTML}
+<div class="container-fluid"></div>
+```
+
+---
+
+## JavaScript
+
+Interactive portions of a Shiny app also include JavaScript, which is awaiting a value from the server.
+
+```{r, eval = FALSE}
+selectInput("my_input_name", "label", choices = c("a","b"), selected = "a")
+```
+
+```{HTML}
+<div class="form-group shiny-input-container">
+  <label class="control-label" for="thisVar">label</label>
+  <div>
+    <select id="thisVar"><option value="1" selected>1</option>
+<option value="2">2</option>
+<option value="3">3</option></select>
+    <script type="application/json" data-for="thisVar" data-nonempty="">{}</script>
+  </div>
+</div>
+```
+
+---
+
+## HTML Builders
+
+To simplify your Shiny app development, the Shiny app contains a number of functions for constructing commonly used HTML tags:
+
+```{r, eval = FALSE}
+shiny::strong()
+shiny::a()
+```
+
+If you want to write HTML verbatim in a Shiny app, you must use `HTML()`
+
+```{r, eval = FALSE}
+shiny::HTML("<a href='google.co.uk'>hello world</a>)
+```
+
+---
+
+## Doesn't Shiny look familiar?
+
+Shiny apps look very similar to commonly used websites because it makes use of Bootstrap.
+
+Bootstrap is a HTML, CSS & JavaScript framework for creating responsively designed web pages.
+
+The version of Bootstrap available to you in Shiny is [https://getbootstrap.com/docs/3.3/](https://getbootstrap.com/docs/3.3/).
+
+---
+
+## Responsive webdesign
+
+Responsive websites are the modern solution for supporting mobile devices. 
+
+Instead of a specific set of pages designed for mobile, instead web content *reflows* as the width of the web browser changes.
+
+---
+
+## Responsive Grids
+
+One of the most commonly used features of Bootstrap is responsive grids, which we can build in Shiny without needing to write raw HTML:
+
+```{r}
+library("shiny")
+
+xkcd_cartoon <- img(src = "images/exploits_of_a_mom.png",
+    style = "width:100px")
+
+fluidRow(
+  column(xkcd_cartoon, width = 4),
+  column(xkcd_cartoon, width = 4),
+  column(xkcd_cartoon, width = 4)
+)
+```
+
+
+

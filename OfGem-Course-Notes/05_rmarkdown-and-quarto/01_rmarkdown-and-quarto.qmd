@@ -1,0 +1,212 @@
+---
+title: "RMarkdown & Quarto: What are they good for?"
+subtitle: ""
+author: "<large>Charlotte Hadley</large>"
+format: 
+  revealjs:
+    theme: "css/lecture-styles.scss"
+    slide-number: "c/t"
+cache: true
+echo: true
+freeze: true
+self-contained: true
+editor: 
+  render-on-save: true
+---
+
+## R scripts become long and confusing
+
+::: columns
+::: {.column .fade-in-then-semi-out width="48%" fragment-index="1"}
+
+```{r}
+#| echo: true
+#| eval: false
+library("load_fifty_packages")
+
+# Convert metric
+data_raw <- 
+  list.files(pattern = ".xlsx") %>% 
+  map_dfr(read_xlsx)
+  clean_names() %>% 
+  mutate(across(c(contains("sleep"), vore), list(
+    metric = ~ case_when(
+      vore == "omni" ~
+        ifelse(is.numeric(.), . / 1.60934, 0),
+      vore == "herbi" ~
+        ifelse(is.numeric(.), . / 1.60934, 0),
+      .default = 1
+    )
+  )))
+
+# Specially handle these cases
+data_2024_clean <- data_2024 %>% 
+  pivot_longer() %>% 
+  reframe(across(..., ...)) %>% 
+  mutate(case_when(...,
+                   ...,
+                   ...))
+
+# craft function for...
+my_func <- function(x){
+  
+} 
+
+# Generate plots
+data_2024_clean %>% 
+  filter() %>% 
+  pmap() 
+```
+
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column .fragment width="48%" fragment-index="2"}
+... But they also become divorced from the output you want.
+
+Which is often a report, presentation deck or maybe even a dashboard*
+
+<br>
+
+You end up writing a report in MS Office and somewhere else have your (many) R scripts and you lose a connection between your data, code, outputs and explanation of your findings.
+
+> Literate programming is designed to solve the first half of this problem.
+
+:::
+:::
+
+::: {.fragment fragment-index="2"}
+> *in which case Shiny is our friend
+:::
+
+------------------------------------------------------------------------
+
+## Literate programming
+
+::: columns
+::: {.column  width="48%"}
+
+In a literate programming environment you are able to combine your thought process (and analytical findings) together with your code.
+
+::: {.fragment}
+<br>
+The most commonly used literate programming environment today is Jupyter (ipython) notebooks.
+
+:::
+
+::: {.fragment}
+<br>
+The [most general] original notebook interface appeared in Mathemtica, which heavily inspired ipython.
+
+:::
+
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+
+- code `2 + 2`
+- outputs: `r 2 + 2`
+- text "2 + 2 including **formatting**"
+- graphics
+
+```{r}
+#| fig-width: 3
+#| fig-height: 3
+library("tidyverse")
+iris %>%
+  ggplot(aes(x = Petal.Length,
+             y = Petal.Width)) +
+  geom_point()
+```
+
+:::
+:::
+
+------------------------------------------------------------------------
+
+## Enter RMarkdown
+
+RMarkdown take literate programming further with the additional capability of generating documents - of all sorts of formats!
+
+
+::: columns
+::: {.column  width="48%"}
+
+- HTML
+
+- PDF
+
+- Word documents
+
+- PowerPoint documents
+
+:::
+
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+
+... and because of that we can use RMarkdown to create:
+
+- Technical reports
+
+- White papers
+
+- Slide decks
+
+- PhD theses
+
+- Entire websites
+
+- Fully featured blogs
+
+:::
+:::
+
+> ... but RMarkdown is only for R users :/
+
+------------------------------------------------------------------------
+
+## Quarto is the future
+
+Quarto is a completely re-imagined open-source publishing system for `R` and `Python` users.
+
+<hr>
+
+::: columns
+::: {.column  width="48%"}
+
+It is the best choice for new learners and all new content.
+
+It's what we're going to learn now.
+
+:::
+
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+
+RMarkdown is not going to disappear.
+
+<br>
+
+Existing material does not need to be converted to Quarto.
+
+<br>
+
+You'll be able to maintain existing content too.
+
+:::
+:::
+
+
+

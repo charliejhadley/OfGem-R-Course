@@ -1,0 +1,153 @@
+---
+title: "Scattergeo plots with leaflet"
+subtitle: "Interactive maps"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", 
+     "www/default-fonts.css", 
+         "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+We're going to create this `htmlwidget` with leaflet:
+
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+library("leaflet")
+library("sf")
+library("widgetframe")
+lf_quakes <- quakes %>%
+  st_as_sf(coords = c("long", "lat"), crs = 4326) %>%
+  leaflet(width = "100%",
+          height = "450px") %>%
+  addProviderTiles(providers$Esri.OceanBasemap) %>%
+  addCircleMarkers(clusterOptions = markerClusterOptions(),
+                   popup = ~paste("Magnitude: ", mag))
+lf_quakes
+# frameWidget(lf_quakes)
+```
+
+
+---
+
+# Where should we be?
+
+Please navigate to the following directory from the training materials:
+
+```{r, echo=TRUE,eval=FALSE}
+/example-data-projects/choropleth-from-esri-shapefiles
+```
+
+Please make sure you've opened this project by double-clicking on the .Rproj file in this directory.
+
+Let's create a new file called `leaflet-scatter-geo.R`
+
+---
+
+# quakes_sf
+
+If you don't already have the code from the previous section, here's how we create an `sf` object from `quakes`
+
+
+```{r}
+library("tidyverse")
+library("sf")
+quakes_sf <- quakes %>%
+  as_tibble() %>%
+  st_as_sf(coords = c("long", "lat"), crs = 4326)
+quakes_sf
+```
+
+---
+
+# leaflet basics
+
+`leaflet` visualisations are built in layers:
+
+- `leaflet()`: Creates a leaflet object
+- `addProviderTiles()`: Specifies the base maps for the visualisation<sup>1</sup>
+
+```{r, eval = FALSE}
+library("leaflet")
+leaflet() %>%
+  addProviderTiles(providers$Esri.OceanBasemap)
+```
+
+
+.footnote[
+[1] - See here for a list of basemaps: [rstudio.github.io/leaflet/basemaps](http://rstudio.github.io/leaflet/basemaps.html)
+]
+
+---
+
+# Inserting data into leaflet maps
+
+Data can be inserted into `leaflet` maps at the top-level (i.e. `leaflet(data = my_data)`).
+
+Or data can be inserted into specific **layers** of the map.
+
+```{r}
+leaflet() %>%
+  addProviderTiles(providers$Esri.OceanBasemap) %>%
+  addCircleMarkers(data = quakes_sf)
+```
+
+---
+
+# Accessing columns from data in leaflet
+
+Previously, we saw how `ggplot2` uses non-standard evaluation to refer to columns in `aes`:
+
+```{r, eval = FALSE}
+library("tidyverse")
+iris %>%
+  ggplot(aes(x = Petal.Width,
+             y = Sepal.Length))
+```
+
+`leaflet` uses **formulae** to access columns:
+
+```{r, eval = FALSE}
+~column.name
+```
+
+
+```{r}
+class(~column.name)
+```
+
+```{r}
+as.formula("~column.name")
+```
+
+---
+
+# Labelling layers in leaflet
+
+The `label` argument of `leaflet` layers specifies what should show when the user mouse-overs the layer.
+
+It's important that the content of the label is formatted as strings:
+
+```{r, eval = FALSE}
+leaflet() %>%
+  addProviderTiles(providers$Esri.OceanBasemap) %>%
+  addCircleMarkers(data = quakes_sf,
+  label = ~ as.character(mag))
+```
+
+---
+
+# Group Coding Challenges
+
+- Add a popup to each quake
+
+- Cluster circle markers
+
+- Add a legend to the mmap
+
+- Publish the htmlwidget to RPubs.com

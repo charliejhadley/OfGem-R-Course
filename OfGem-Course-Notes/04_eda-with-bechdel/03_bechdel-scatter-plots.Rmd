@@ -1,0 +1,192 @@
+---
+title: "Exploratory Data Analysis (EDA) with ggplot2"
+subtitle: "Scatter plots of the bechdel dataset"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+background-color: #def3f7
+
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+```
+
+
+# `r emo::ji("memo")` Where are we?
+<p style='color:purple;margin-top:-40px'>You should be in the <strong>eda-basics</strong> project</p>
+
+We're continuing to work in the `eda-project` project, and adding code to the `bechdel-eda.R` script.
+
+---
+
+# Movie budget vs domestic gross
+
+Before we investigate the Bechdel status of the movies, let's take a look at movie budget vs domestric gross income.
+
+The simplest dataviz for this purpose is a scatter plot
+
+```{r, out.width="200px"}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot(aes(x = budget_2013, y = domgross_2013)) +
+  geom_point() +
+  theme_bw()
+```
+
+---
+class: bigger-slide
+# ggplot2 basics (I)
+
+The start of a `ggplot2` is supplying data to the `ggplot()` function:
+
+```{r out.width="300px"}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot()
+```
+
+---
+class: bigger-slide
+# ggplot2 basics (II)
+
+We now need to map the columns of our dataset to the aesthetics of our `{ggplot2}` chart using the `aes()` function:
+
+.pull-left[
+```{r, eval=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013))
+```
+]
+
+.pull-right[
+<center>
+```{r, out.width="250px", echo=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013))
+```
+</center>
+]
+<br>
+<br>
+The aesthetics of our chart can also be thought of as the **coordinate system**, which we will use to add **geoms** to our chart
+
+---
+class: bigger-slide
+# + geom_point()
+
+The `ggplot2` package outdates the `%>%` operator.
+
+We need to use `+` to add layers to our charts:
+
+.pull-left[
+```{r, eval=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013)) +
+  geom_point()
+```
+
+Note that we could have defined the aesthetics specifically within `geom_point()`
+
+```{r, eval=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot() +
+  geom_point(aes(x = budget_2013,
+             y = domgross_2013))
+```
+
+]
+
+.pull-right[
+<center>
+```{r, out.width="100%", echo=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013)) +
+  geom_point()
+```
+</center>
+]
+
+---
+class: bigger-slide
+# + labs()
+
+Charts need labels, they don't make sense without them.
+
+The `labs()` function is the most flexible way to do this:
+
+.pull-left[
+```{r, eval=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013)) +
+  geom_point() +
+  labs(x = "Budget ($ 2013)",
+       y = "Domestic gross turnover",
+       title = "Budget vs turnover")
+```
+]
+
+.pull-right[
+<center>
+```{r, out.width="450px", echo=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013)) +
+  geom_point() +
+  labs(x = "Budget ($ 2013)",
+       y = "Domestic gross turnover",
+       title = "Budget vs turnover")
+```
+</center>
+]
+
+---
+class: bigger-slide
+# What else would you like to do with this chart?
+
+.pull-left[
+
+Imagine that we're interested in further exploring or communicating the relationship between budget and turnover of the `bechdel` dataset.
+
+What could we do with this chart?
+
+]
+
+.pull-right[
+<center>
+```{r, out.width="450px", echo=FALSE}
+bechdel %>%
+  filter(complete.cases(.)) %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013)) +
+  geom_point() +
+  labs(x = "Budget ($ 2013)",
+       y = "Domestic gross turnover",
+       title = "Budget vs turnover")
+```
+</center>
+]
+

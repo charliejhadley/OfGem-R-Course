@@ -1,0 +1,356 @@
+---
+title: "ggplot2 Technical Details"
+subtitle: "aes() and the data argument"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("gapminder")
+```
+
+# aes() is the work horse of {ggplot}
+
+In all of the charts we've built we've needed the `aes()` function to place geoms into the charts.
+
+It's important to understand that `aes()` can be specified in one of two ways:
+
+| Where is aes() placed? | What it does | Name<sup>1</sup> |
+| :-- | :-- | :-- |
+| In `ggplot()` | Sets the aesthetics for the entire {ggplot2} object | Coordinate system aes() |
+| In `geom_*()` | Sets aesthetics for a specific geom *within* in the coordinate system aes() for the {ggplot2} object | Geom-specific aes() |
+
+.footnote[
+[1] - These are not widely accepted terms for the different aesthetics but they'll work for us.
+]
+
+---
+
+## Coordinate system vs geom-specific aesthetics
+
+```{r plot-bechdel-labelled, fig.show="hide", message=FALSE, warning=FALSE}
+bechdel %>% 
+  filter(complete.cases(.)) %>% 
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013)) +
+  geom_point() +
+  geom_label(aes(label = ifelse(budget_2013 > 3e8, title, NA))) +
+  theme_gray(base_size = 25)
+```
+
+.pull-left[
+It's convenient to define `x` and `y` in the `ggplot()` function.
+
+It's good practice to define geom-specific aesthetics like `label` or `text` only within those `geom_*()` functions that need them.
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='300px', ref.label="plot-bechdel-labelled"}
+```
+]
+
+---
+
+## Why doesn't this code work?
+
+```{r, eval=FALSE}
+ggplot(aes(x = year, y = cases, color = country),
+       table1) +
+  geom_point()
+```
+
+---
+
+## data is the first argument of ggplot()
+
+.pull-left[
+
+This code works because `data` is the first argument of `ggplot()`:
+
+```{r plot-table1-piped, fig.show='hide'}
+table1 %>% 
+  ggplot(aes(x = year, 
+             y = cases, 
+             color = country)) +
+  geom_line()
+```
+
+This works because we've named the argument:
+
+```{r plot-table1-placed, fig.show='hide'}
+ggplot(aes(x = year, 
+             y = cases, 
+             color = country),
+       data = table1) +
+  geom_line()
+```
+
+]
+
+.pull-right[
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='200px', ref.label="plot-table1-piped"}
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='200px', ref.label="plot-table1-placed"}
+```
+
+]
+
+---
+
+## Data can be added to specific geoms
+
+.pull-left[
+So far we've only dealt with {ggplot2} charts that visualise one dataset.
+
+It's more than likely you'll eventually want to create a chart that combined multiple datasets.
+<hr>
+We're going to build this timeline that visualises how continental GDP per capita growth was affected by two global financial crises.
+]
+
+.pull-right[
+```{r plot-financial-crises, echo=FALSE, message=FALSE, warning=FALSE, out.width='100%', dpi=150}
+financial_crises <- tribble(
+  ~crisis, ~start, ~end,
+  "International Debt Crisis", 1981, 1989,
+  "East Asian Economic Crisis", 1997, 2001
+)
+
+gapminder %>% 
+  group_by(year, continent) %>% 
+  summarise(mean_gdpPercap = mean(gdpPercap)) %>% 
+  ungroup() %>% 
+  ggplot() +
+  geom_line(aes(x = year,
+                y = mean_gdpPercap,
+                color = continent)) +
+  geom_rect(data = financial_crises,
+                 aes(xmin = start, xmax = end,
+                     ymin = -Inf, ymax = Inf),
+            alpha = 0.6) +
+  geom_text(data = financial_crises,
+            aes(x = start - 1,
+                y = 15000,
+                label = crisis),
+            angle = 90) +
+  # coord_fixed(ratio = 0.0005) +
+  theme_gray(base_size = 18) +
+  labs(x = "Year",
+       y = "Continental Mean GDP per Capita") +
+  NULL
+```
+]
+
+
+.footnote[
+[1] We're comparing mean GDP per capita grouped by continent which is a poor measure of how these crises affected individual countries. The data has been chosen because it's easy to work with.
+]
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: Create a new project
+
+Let's create a new project to demonstrate how to combine multiple datasets into one chart.
+
+1. Create a new project called `multiple-dataset-ggplot2-charts`
+
+1. Create a new script file called something like `financial-crises.R`
+
+1. Load the following packages at the top of your script:
+
+```{r, eval=FALSE,include=TRUE}
+library("gapminder")
+library("tidyverse")
+```
+
+---
+
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Calculate mean continental GDP per capita
+
+```{r message=FALSE, warning=FALSE}
+continental_gdp <- gapminder %>% 
+  group_by(year, continent) %>% 
+  summarise(mean_gdpPercap = mean(gdpPercap)) %>% 
+  ungroup()
+continental_gdp
+```
+
+---
+
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Copy down these financial crises
+
+There were **many** financial crises in the 20th Century. Far too many to include on our chart, so I've chosen two randomly.
+
+```{r}
+financial_crises <- tribble(
+  ~crisis, ~start, ~end,
+  "International Debt Crisis", 1981, 1989,
+  "East Asian Economic Crisis", 1997, 2001
+)
+financial_crises
+```
+
+---
+
+## Choosing the coordinate system aes()
+
+When starting to build our chart we need think carefully about which dataset we use for the coordinate system aes() because it affects **everything** in the chart.
+
+Let's compare our two datasets:
+
+.pull-left[
+```{r, echo=FALSE}
+continental_gdp %>% 
+  head() %>% 
+  knitr::kable()
+```
+
+]
+
+.pull-right[
+```{r, echo=FALSE}
+financial_crises %>% 
+  knitr::kable()
+```
+]
+<br>
+<br>
+Which of these datasets make most sense as the coordinate system aes() for our chart?
+
+---
+
+## Setting up our chart
+
+```{r plot-continental-gdp-just-lines, fig.show='hide'}
+continental_gdp %>% 
+  ggplot() +
+  geom_line(aes(x = year,
+                y = mean_gdpPercap,
+                color = continent))
+```
+
+.pull-left[
+Let's setup the basics of our chart with `ggplot()` and `geom_line()`.
+
+Because we're going to be using **multiple** datasets in our chart we now need to set our `aes()` *within each and every geom*.
+
+We'll see why as we build up the chart.
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='300px', ref.label="plot-continental-gdp-just-lines"}
+```
+]
+
+---
+
+## Highlighting the financial crises
+
+```{r plot-financial-crises-regions, echo=FALSE, fig.show='hide', message=FALSE, warning=FALSE}
+gapminder %>% 
+  group_by(year, continent) %>% 
+  summarise(mean_gdpPercap = mean(gdpPercap)) %>% 
+  ungroup() %>% 
+  ggplot() +
+  geom_blank(aes(x = year,
+                y = mean_gdpPercap,
+                color = continent)) +
+  geom_rect(data = financial_crises,
+            aes(xmin = start, xmax = end,
+                ymin = -Inf, ymax = Inf)) +
+  coord_fixed(0.001)
+```
+
+.pull-left[
+We want to highlight our financial crises by adding shaded regions to the chart.
+
+<br>
+
+Which geom should we choose?
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='400px', ref.label="plot-financial-crises-regions"}
+```
+]
+
+---
+
+## Adding geom_rect() to our chart
+
+```{r, eval=FALSE}
+continental_gdp %>% 
+  ggplot() +
+  geom_line(aes(x = year,
+                y = mean_gdpPercap,
+                color = continent)) +
+  geom_rect(data = financial_crises,
+            aes(xmin = start, xmax = end,
+                {{ymin = ___, ymax = ___}}
+               ))
+```
+
+---
+
+## Labelling the rectangles (I)
+
+We've got a fairly complicated {ggplot2} chart at this point. 
+
+Let's simplify matters by storing the intermediary chart as a variable:
+
+```{r, eval=TRUE, fig.show='hide'}
+gg_continental_gdp <- continental_gdp %>% 
+  ggplot() +
+  geom_line(aes(x = year,
+                y = mean_gdpPercap,
+                color = continent)) +
+  geom_rect(data = financial_crises,
+            aes(xmin = start, xmax = end,
+                ymin = -Inf, ymax = Inf
+               ),
+            alpha = 0.6)
+```
+
+---
+
+## Labelling the rectangles (II)
+
+`geom_text()` is the best option for adding labels that come from a `data.frame()`.
+
+.pull-left[
+```{r plot-poorly-labelled-crises, fig.show='hide'}
+gg_continental_gdp +
+  geom_text(
+    data = financial_crises,
+    aes(x = start - 1,
+        y = 15000,
+        label = crisis)
+    )
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='300px', ref.label="plot-poorly-labelled-crises", dpi=150}
+```
+]
+
+What can we do to improve this chart?
+

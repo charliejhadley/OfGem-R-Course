@@ -1,0 +1,216 @@
+iso2c,country,continent,pupils_in_secondary_education,year
+AF,Afghanistan,Asia,1415293,2008
+AL,Albania,Europe,376901,2008
+DZ,Algeria,Africa,3542924,2008
+AS,American Samoa,Oceania,NA,2008
+AD,Andorra,Europe,3589,2008
+AO,Angola,Africa,393699,2008
+AG,Antigua & Barbuda,Americas,8114,2008
+AR,Argentina,Americas,3963715,2008
+AM,Armenia,Asia,306558,2008
+AW,Aruba,Americas,5921,2008
+AU,Australia,Oceania,1511370,2008
+AT,Austria,Europe,470889,2008
+AZ,Azerbaijan,Asia,995320,2008
+BS,Bahamas,Americas,34399,2008
+BH,Bahrain,Asia,65849,2008
+BD,Bangladesh,Asia,9692260,2008
+BB,Barbados,Americas,20337,2008
+BY,Belarus,Europe,772562,2008
+BE,Belgium,Europe,476189,2008
+BZ,Belize,Americas,29807,2008
+BJ,Benin,Africa,NA,2008
+BM,Bermuda,Americas,NA,2008
+BT,Bhutan,Asia,52098,2008
+BO,Bolivia,Americas,422199,2008
+BA,Bosnia & Herzegovina,Europe,220709,2008
+BW,Botswana,Africa,168220,2008
+BR,Brazil,Americas,22516085,2008
+BN,Brunei,Asia,43345,2008
+BG,Bulgaria,Europe,417775,2008
+BF,Burkina Faso,Africa,397933,2008
+BI,Burundi,Africa,230572,2008
+CV,Cape Verde,Africa,60311,2008
+KH,Cambodia,Asia,909033,2008
+CM,Cameroon,Africa,912471,2008
+CA,Canada,Americas,NA,2008
+KY,Cayman Islands,Americas,3198,2008
+CF,Central African Republic,Africa,79832,2008
+TD,Chad,Africa,365655,2008
+CL,Chile,Americas,1209721,2008
+CN,China,Asia,82541838,2008
+CO,Colombia,Americas,4462998,2008
+KM,Comoros,Africa,NA,2008
+CG,Congo - Brazzaville,Africa,263449,2008
+CR,Costa Rica,Americas,321961,2008
+CI,Côte d’Ivoire,Africa,851267,2008
+HR,Croatia,Europe,244688,2008
+CU,Cuba,Americas,637177,2008
+CW,Curaçao,Americas,NA,2008
+CY,Cyprus,Asia,60914,2008
+CZ,Czechia,Europe,554391,2008
+KP,North Korea,Asia,NA,2008
+CD,Congo - Kinshasa,Africa,2528527,2008
+DK,Denmark,Europe,358132,2008
+DJ,Djibouti,Africa,38947,2008
+DM,Dominica,Americas,7162,2008
+DO,Dominican Republic,Americas,868017,2008
+EC,Ecuador,Americas,NA,2008
+EG,Egypt,Africa,NA,2008
+SV,El Salvador,Americas,434996,2008
+GQ,Equatorial Guinea,Africa,NA,2008
+ER,Eritrea,Africa,227442,2008
+EE,Estonia,Europe,87298,2008
+ET,Ethiopia,Africa,3467133,2008
+FO,Faroe Islands,Europe,NA,2008
+FJ,Fiji,Oceania,95210,2008
+FI,Finland,Europe,304729,2008
+FR,France,Europe,4720698,2008
+PF,French Polynesia,Oceania,NA,2008
+GA,Gabon,Africa,NA,2008
+GM,Gambia,Africa,104842,2008
+GE,Georgia,Asia,303808,2008
+DE,Germany,Europe,6165863,2008
+GH,Ghana,Africa,1656374,2008
+GI,Gibraltar,Europe,1674,2008
+GR,Greece,Europe,NA,2008
+GL,Greenland,Americas,NA,2008
+GD,Grenada,Americas,12469,2008
+GU,Guam,Oceania,NA,2008
+GT,Guatemala,Americas,649466,2008
+GN,Guinea,Africa,519647,2008
+GW,Guinea-Bissau,Africa,NA,2008
+GY,Guyana,Americas,69612,2008
+HT,Haiti,Americas,NA,2008
+HN,Honduras,Americas,NA,2008
+HK,Hong Kong SAR China,Asia,507357,2008
+HU,Hungary,Europe,793857,2008
+IS,Iceland,Europe,27821,2008
+IN,India,Asia,100954563,2008
+ID,Indonesia,Asia,15575938,2008
+IR,Iran,Asia,7348681,2008
+IQ,Iraq,Asia,NA,2008
+IE,Ireland,Europe,265746,2008
+IM,Isle of Man,Europe,NA,2008
+IL,Israel,Asia,561935,2008
+IT,Italy,Europe,2884641,2008
+JM,Jamaica,Americas,NA,2008
+JP,Japan,Asia,6466297,2008
+JO,Jordan,Asia,672157,2008
+KZ,Kazakhstan,Asia,1671337,2008
+KE,Kenya,Africa,3077222,2008
+KI,Kiribati,Oceania,11583,2008
+KW,Kuwait,Asia,246100,2008
+KG,Kyrgyzstan,Asia,675601,2008
+LA,Laos,Asia,409868,2008
+LV,Latvia,Europe,147164,2008
+LB,Lebanon,Asia,327716,2008
+LS,Lesotho,Africa,103317,2008
+LR,Liberia,Africa,158242,2008
+LY,Libya,Africa,NA,2008
+LI,Liechtenstein,Europe,2078,2008
+LT,Lithuania,Europe,339612,2008
+LU,Luxembourg,Europe,27306,2008
+MO,Macau SAR China,Asia,40099,2008
+MG,Madagascar,Africa,912153,2008
+MW,Malawi,Africa,636416,2008
+MY,Malaysia,Asia,2370908,2008
+MV,Maldives,Asia,30815,2008
+ML,Mali,Africa,536745,2008
+MT,Malta,Europe,31790,2008
+MH,Marshall Islands,Oceania,NA,2008
+MR,Mauritania,Africa,95497,2008
+MU,Mauritius,Africa,116503,2008
+MX,Mexico,Americas,9588558,2008
+FM,Micronesia (Federated States of),Oceania,NA,2008
+MC,Monaco,Europe,2643,2008
+MN,Mongolia,Asia,297883,2008
+ME,Montenegro,Europe,45298,2008
+MA,Morocco,Africa,2114335,2008
+MZ,Mozambique,Africa,482779,2008
+MM,Myanmar (Burma),Asia,2828868,2008
+"NA",Namibia,Africa,NA,2008
+NR,Nauru,Oceania,NA,2008
+NP,Nepal,Asia,2290113,2008
+NL,Netherlands,Europe,775682,2008
+NC,New Caledonia,Oceania,NA,2008
+NZ,New Zealand,Oceania,NA,2008
+NI,Nicaragua,Americas,446868,2008
+NE,Niger,Africa,228242,2008
+NG,Nigeria,Africa,NA,2008
+MP,Northern Mariana Islands,Oceania,NA,2008
+NO,Norway,Europe,291724,2008
+OM,Oman,Asia,317816,2008
+PK,Pakistan,Asia,8997641,2008
+PW,Palau,Oceania,NA,2008
+PS,Palestinian Territories,Asia,701310,2008
+PA,Panama,Americas,223917,2008
+PG,Papua New Guinea,Oceania,NA,2008
+PY,Paraguay,Americas,489169,2008
+PE,Peru,Americas,2566702,2008
+PH,Philippines,Asia,6509273,2008
+PL,Poland,Europe,2278925,2008
+PT,Portugal,Europe,538497,2008
+PR,Puerto Rico,Americas,NA,2008
+QA,Qatar,Asia,65480,2008
+KR,South Korea,Asia,3471289,2008
+MD,Moldova,Europe,308763,2008
+RO,Romania,Europe,1278880,2008
+RU,Russia,Europe,8415648,2008
+RW,Rwanda,Africa,241143,2008
+KN,St. Kitts & Nevis,Americas,4396,2008
+LC,St. Lucia,Americas,15774,2008
+MF,Saint Martin (French part),Americas,NA,2008
+VC,St. Vincent & Grenadines,Americas,11641,2008
+WS,Samoa,Oceania,NA,2008
+SM,San Marino,Europe,1710,2008
+ST,São Tomé & Príncipe,Africa,8382,2008
+SA,Saudi Arabia,Asia,2788094,2008
+SN,Senegal,Africa,558076,2008
+RS,Serbia,Europe,389271,2008
+SC,Seychelles,Africa,7911,2008
+SL,Sierra Leone,Africa,NA,2008
+SG,Singapore,Asia,204146,2008
+SX,Sint Maarten,Americas,NA,2008
+SK,Slovakia,Europe,385248,2008
+SI,Slovenia,Europe,93898,2008
+SB,Solomon Islands,Oceania,NA,2008
+SO,Somalia,Africa,NA,2008
+ZA,South Africa,Africa,4403754,2008
+SS,South Sudan,Africa,NA,2008
+ES,Spain,Europe,2574910,2008
+LK,Sri Lanka,Asia,2299021,2008
+SD,Sudan,Africa,1412597,2008
+SR,Suriname,Americas,25583,2008
+SZ,Swaziland,Africa,NA,2008
+SE,Sweden,Europe,531393,2008
+CH,Switzerland,Europe,402131,2008
+SY,Syria,Asia,2525970,2008
+TJ,Tajikistan,Asia,998338,2008
+TH,Thailand,Asia,3952230,2008
+MK,Macedonia,Europe,146958,2008
+TL,Timor-Leste,Asia,78655,2008
+TG,Togo,Africa,409145,2008
+TO,Tonga,Oceania,NA,2008
+TT,Trinidad & Tobago,Americas,92047,2008
+TN,Tunisia,Africa,1126764,2008
+TR,Turkey,Asia,5531751,2008
+TM,Turkmenistan,Asia,NA,2008
+TC,Turks & Caicos Islands,Americas,NA,2008
+TV,Tuvalu,Oceania,NA,2008
+UG,Uganda,Africa,1088753,2008
+UA,Ukraine,Europe,3216245,2008
+AE,United Arab Emirates,Asia,NA,2008
+GB,United Kingdom,Europe,4639448,2008
+TZ,Tanzania,Africa,1222403,2008
+US,United States,Americas,NA,2008
+UY,Uruguay,Americas,239523,2008
+UZ,Uzbekistan,Asia,NA,2008
+VU,Vanuatu,Oceania,16734,2008
+VE,Venezuela,Americas,2100630,2008
+VN,Vietnam,Asia,8928507,2008
+VG,British Virgin Islands,Americas,NA,2008
+VI,U.S. Virgin Islands,Americas,NA,2008
+YE,Yemen,Asia,1468131,2008
+ZM,Zambia,Africa,733883,2008
+ZW,Zimbabwe,Africa,NA,2008

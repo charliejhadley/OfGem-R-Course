@@ -1,0 +1,337 @@
+---
+title: "Synthetic Columns"
+subtitle: "Tidying up bump charts"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, cache = TRUE)
+```
+
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("gapminder")
+library("patchwork")
+```
+
+# Occasionally fake data is okay
+
+For this demonstration of synthetic columns we're also going to use a completely fake dataset.
+
+.pull-left[
+
+This is a **line chart** tallying responses over time.
+
+```{r, echo=FALSE}
+library("tidyverse")
+bump_data <- tribble(
+  ~response, ~year, ~value,
+  "Maybe", 2017, 100,
+  "No", 2017, 50,
+  "Yes", 2017, 20,
+  "No", 2018, 120,
+  "Yes", 2018, 100,
+  "Maybe", 2018, 20,
+  "Yes", 2019, 120,
+  "No", 2019, 100,
+  "Maybe", 2019, 20
+) %>%
+  group_by(year) %>%
+  arrange(year, value) %>%
+  mutate(in_year_ranking = row_number()) %>%
+  ungroup()
+
+bump_data %>% 
+  ggplot(aes(x = year,
+             y = value)) +
+  # ggplot(aes(x = year,
+  #            y = in_year_ranking)) +
+  geom_line(aes(colour = response)) +
+  geom_point() +
+  theme_minimal(base_size = 15) +
+  theme(panel.grid.minor = element_blank(),
+        # axis.ticks = element_blank(),
+        # axis.text.y = element_blank(),
+        legend.position="bottom") +
+  labs(x = "Year",
+       y = "",
+       title = "Most popular response to \"Would you like a cupper?\"") +
+  scale_x_continuous(breaks = min(bump_data$year):max(bump_data$year))
+```
+]
+
+.pull-right[
+
+This is a **bump chart** where we show the relative popularity of responses over time.
+
+```{r, echo=FALSE, dpi=150}
+bump_data %>% 
+  ggplot(aes(x = year,
+             y = in_year_ranking,
+             colour = response)) +
+  geom_line() +
+  geom_point() +
+  geom_label(aes(x = year,
+                 y = in_year_ranking,
+                 label = response),
+             size = 5,
+             data = bump_data %>% filter(year == min(year))) +
+  geom_label(aes(x = year,
+                 y = in_year_ranking,
+                 label = response),
+             size = 5,
+             data = bump_data %>% filter(year == max(year))) +
+  theme_minimal() +
+  theme(panel.grid = element_blank(),
+        axis.ticks = element_blank(),
+        axis.text.y = element_blank(),
+        axis.text.x = element_text(size = 15),
+        title = element_text(size = 15)) +
+  labs(x = "Year",
+       y = "",
+       title = "Most popular response to \"Would you like a cupper?\"") +
+  scale_x_continuous(breaks = min(bump_data$year):max(bump_data$year))  +
+  guides(colour = guide_none())
+```
+
+]
+
+---
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Where should we be?
+<p style='color:purple;margin-top:-40px'>Please put yourself in the synthetic-columns project.</p>
+
+1. Create a new script called `bump-charts.R`
+
+1. Load the following packages at the top of your script:
+
+```{r, eval=FALSE,include=TRUE}
+library("tidyverse")
+```
+
+---
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Copy our fake data
+
+Let's imagine every year a survey was sent out with one question:
+
+> "What would be your first response to an offer of a cupper - yes/no/maybe?"
+
+```{r}
+bump_data <- tribble(
+  ~response, ~year, ~value,
+  "Maybe", 2017, 100,
+  "No", 2017, 50,
+  "Yes", 2017, 20,
+  "No", 2018, 120,
+  "Yes", 2018, 100,
+  "Maybe", 2018, 20,
+  "Yes", 2019, 120,
+  "No", 2019, 100,
+  "Maybe", 2019, 20
+)
+```
+
+---
+
+## Visualising trends
+
+If we want to visualise the trends in the data the most obvious chart is a line chart:
+
+.pull-left[
+```{r plot-line-chart, fig.show='hide'}
+bump_data %>% 
+  ggplot(aes(x = year,
+             y = value,
+             colour = response)) +
+  geom_line()
+```
+
+This chart uses **explicit** counts per year, but we only care about rank!
+
+This is what a bump chart is designed for.
+]
+
+.pull-right[
+```{r, echo=FALSE, ref.label="plot-line-chart"}
+```
+]
+
+---
+
+## Bump charts
+
+.pull-left[
+This slide includes a great example of a bump chart produced by [Dominik Koch](https://dominikkoch.github.io/Bump-Chart/).
+
+There is a dedicated package for building bump charts with `{ggplot2}` - it's called [`{ggbump}`](https://github.com/davidsjoberg/ggbump). 
+
+However, even when using this package you need to create a synthetic column.
+
+So let's build our chart from scratch.
+]
+
+.pull-right[
+<img src="images/olympics-bump-chart.png"/>
+]
+
+---
+
+## Synthetic ordering column
+
+We need to order the responses within each year, requiring us to follow this workflow:
+
+.pull-left[
+
+- group the data by year
+
+- order the data by `year` then `value`
+
+- insert a new column with the rank for each response
+
+- remove the groups when finished
+
+]
+
+--
+
+.pull-right[
+```{r}
+bump_data <-
+  bump_data %>% 
+  group_by(year) %>% 
+  arrange(year, value) %>% 
+  mutate(
+    rank_in_year = row_number()) %>% 
+  ungroup()
+```
+
+]
+
+---
+
+## Building the bump chart (I)
+
+.pull-left[
+```{r plot-bump-chart-1, fig.show='hide'}
+gg_bump <- bump_data %>% 
+  ggplot(
+    aes(x = year,
+        y = rank_in_year,
+        colour = response)) +
+  geom_line() +
+  geom_point()
+gg_bump
+```
+
+`{ggplot2}` has constructed us a continuous y axis because `rank_in_year` is a numeric vector
+
+What solutions can you suggest for labelling the lines with the response values?
+
+]
+
+.pull-right[
+```{r, echo=FALSE, ref.label='plot-bump-chart-1'}
+```
+
+]
+
+---
+
+## scale_y_continuous(labels) doesn't work
+
+In the ordered faceted chart we used 
+
+`scale_y_continuous(breaks = vec, labels = vec)` 
+
+But that won't work here as we'll get **all** responses on top of one another... `{ggplot2}` does **not** allow us to add multiple y-axes.
+
+```{r, fig.dim=c(5,1.8), dpi=150}
+gg_bump +
+  scale_y_continuous(breaks = bump_data$rank_in_year,
+                     labels = bump_data$response)
+```
+
+---
+
+## geom_label() and use the data argument
+
+A good bump chart labels both the left (min) and right (max) ends of the series:
+
+```{r, fig.dim=c(4, 1.4), dpi=150}
+gg_bump <- gg_bump + 
+  geom_label(data = bump_data %>% 
+              filter(year == min(year)),
+            aes(label = response)) +
+  geom_label(data = bump_data %>% 
+              filter(year == max(year)),
+            aes(label = response))
+gg_bump
+```
+
+---
+
+## Drop the guide and theme it up
+
+Now we've labelled the series we can turn off the guide and start theming the chart to look better:
+
+```{r, fig.dim=c(5, 2), dpi=150}
+gg_bump +
+  guides(colour = guide_none()) +
+  theme_minimal()
+```
+
+---
+
+## Smoother bumps
+
+There are three options:
+
+- geom_smooth(method = "loess")
+
+- A fancy [StackOverflow](https://stackoverflow.com/a/43778053/1659890) method using Piecewise cubic hermite interpolation
+
+- `ggbump::geom_smooth(smooth = n)`
+
+.pull-left[
+```{r plot-ggbump-solution, fig.show='hide'}
+library("ggbump")
+bump_data %>% 
+  ggplot(aes(x = year,
+             y = rank_in_year,
+             colour = response)) +
+  geom_bump(smooth = 8) +
+  geom_point() +
+  guides(colour = guide_none()) +
+  cowplot::theme_minimal_grid()
+```
+]
+
+.pull-right[
+```{r,echo=FALSE, ref.label="plot-ggbump-solution", fig.dim=c(3,3), dpi=150}
+```
+
+]
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,41 @@
+---
+title: "Untitled"
+output: html_document
+date: "2026-07-02"
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library("tidyverse")
+```
+
+# Heading not a comment
+
+Most of the RMarkdown document is Markdown.
+
+The only parts that aren't are the top little bit and code chunks.
+
+```{r}
+20 + 2
+# Comments here are comments in R
+```
+
+# ggplot2 charts!
+
+I want to see how sleepy the `r nrow(msleep)` mammals are, but am just learning ggplot2.
+
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+msleep |> 
+  count(vore) |> 
+  ggplot() +
+  aes(x = n,
+      y = vore) +
+  geom_col()
+```
+
+
+
+
+

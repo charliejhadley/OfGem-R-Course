@@ -1,0 +1,345 @@
+---
+title: "ggplot2 Technical Details"
+subtitle: "Geoms"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+```
+
+# A zoo of geoms
+
+There are 50+ geoms baked into the `{ggplot2}` package.
+
+##### `geom_abline()`, `geom_area()`, `geom_bar()`, `geom_bin2d()`, `geom_blank()`, `geom_boxplot()`, `geom_col()`, `geom_contour()`, `geom_contour_filled()`, `geom_count()`, `geom_crossbar()`, `geom_curve()`, `geom_density()`,  `geom_density_2d()`, `geom_density_2d_filled()`, `geom_density2d()`, `geom_density2d_filled()`, `geom_dotplot()`, `geom_errorbar()`, `geom_errorbarh()`, `geom_freqpoly()`, `geom_function()`, `geom_hex()`, `geom_histogram()`, `geom_hline()`, `geom_jitter()`, `geom_label()`, `geom_line()`, `geom_linerange()`, `geom_map()`, `geom_path()`, `geom_point()`, `geom_pointrange()`, `geom_polygon()`, `geom_qq()`, `geom_qq_line()`, `geom_quantile()`, `geom_raster()`, `geom_rect()`, `geom_ribbon()`, `geom_rug()`, `geom_segment()`, `geom_sf()`, `geom_sf_label()`, `geom_sf_text()`, `geom_smooth()`, `geom_spoke()`, `geom_step()`, `geom_text()`, `geom_tile()`, `geom_violin()`, `geom_vline()`
+
+As we'll see later, there are *many* `{ggplot2}` extension packages that add **even more** geoms to the mix.
+
+---
+
+## Some geoms are built from others (I)
+
+.pull-left[
+
+`geom_histogram()` has clever tricks to make useful histograms
+
+
+```{r, eval=FALSE}
+ggplot(quakes, aes(mag)) +
+  geom_histogram()
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.width='300px'}
+ggplot(quakes, aes(mag)) +
+  geom_histogram() +
+  theme_gray(base_size = 25)
+```
+]
+
+.pull-right[
+
+It's built by calling `geom_bar()`
+
+```{r, eval=FALSE}
+ggplot(quakes, aes(mag)) +
+  geom_bar() +
+  scale_x_binned()
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.width='350px'}
+ggplot(quakes, aes(mag)) +
+  geom_bar() +
+  scale_x_binned() +
+  theme_gray(base_size = 25)
+```
+
+]
+
+---
+
+## Some geoms are built from others (II)
+
+But `geom_bar()` itself is built from `geom_rect()`.
+
+.pull-left[
+```{r, eval=FALSE}
+rect_data <- tribble(
+  ~x_min, ~x_max, ~y_min, ~y_max,
+  4, 4.48, 0, 60,
+  4.5, 5.48, 0, 100,
+  5.5, 5.98, 0, 10
+)
+rect_data %>% 
+  ggplot() +
+  geom_rect(aes(xmin = x_min, 
+                xmax = x_max, 
+                ymin = y_min, 
+                ymax = y_max))
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, out.width='300px'}
+rect_data <- tribble(
+  ~x_min, ~x_max, ~y_min, ~y_max,
+  4, 4.48, 0, 60,
+  4.5, 5.48, 0, 100,
+  5.5, 5.98, 0, 10
+)
+rect_data %>% 
+  ggplot() +
+  geom_rect(aes(xmin = x_min, 
+                xmax = x_max, 
+                ymin = y_min, 
+                ymax = y_max)) +
+    theme_gray(base_size = 25)
+```
+]
+
+There are **8 primitives** from which all other geoms are built: 
+
+`geom_blank()`, `geom_path()`, `geom_point()`, `geom_polygon()`, `geom_rect()`, `geom_ribbon()`, `geom_segment()`, `geom_text()`
+
+---
+
+## All geoms have `x` and `y` aesthetics
+
+These tell the geom where it needs to be drawn:
+
+.pull-left[
+```{r plot-starwars-scatter, fig.show="hide", message=FALSE, warning=FALSE, out.width='100px'}
+ggplot(starwars) +
+  geom_point(aes(x = height,
+                 y = mass)) +
+  scale_y_log10() +
+  theme_gray(base_size = 25)
+```
+]
+
+.pull-right[
+<center>
+```{r large-plot-callout, echo=FALSE, message=FALSE, warning=FALSE, out.height='250px', ref.label="plot-starwars-scatter"}
+```
+</center>
+]
+
+---
+
+## Some geoms need more than just `x` and `y`
+
+Let's `geom_segment()` to visualise some of the eras of the dinosaurs:
+
+```{r}
+dinosaurs <- tribble(
+  ~period, ~start, ~end,
+  "Triassic Period", -251e6, -225e6,
+  "Late Triassic Period", -225e6, -200e6,
+  "Jurassic Period", -200e6, -150e6,
+  "Late Jurassic Period", -150e6, -145e6
+)
+```
+
+To build this chart we need to specify **all** of the following: x, xend, y and yend.
+
+---
+
+### Use `size` to affect geom size
+
+In many charts we want geoms to be **thicker**, **bigger** or *just be more prominent*. 
+
+Timeline (or Gantt charts) are good examples of this. We want the segments to be thicker to improve the readability of the chart - this comes down to the `size` aesthetic.
+
+.pull-left[
+```{r plot-dinosaur-timeline, fig.show="hide"}
+ggplot(dinosaurs) +
+  geom_segment(
+    aes(x = start, xend = end,
+        y = period, yend = period)
+    )
+```
+
+```{r plot-dinosaur-timeline-size-10, fig.show="hide"}
+ggplot(dinosaurs) +
+  geom_segment(
+    aes(x = start, xend = end,
+        y = period, yend = period),
+    size = 30
+    )
+```
+
+]
+
+.pull-right[
+<center>
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='180px', ref.label="plot-dinosaur-timeline"}
+```
+<br>
+<br>
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='180px', ref.label="plot-dinosaur-timeline-size-10"}
+```
+</center>
+]
+
+---
+
+## Out of order dinosaurs
+
+.pull-left[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='300px', ref.label="plot-dinosaur-timeline-size-10"}
+```
+]
+
+.pull-right[
+
+This is still a **bad chart**.
+
+The eras are not ordered in geological time, instead they're ordered (reverse) alphabetically.
+
+To control the order of things in `{ggplot2}` charts we must use **factors**.
+
+We will cover factors explicitly later in the course.
+
+]
+
+
+---
+
+## Some geoms are designed to save time
+
+.pull-left[
+`geom_bar()` defaults to counting instances of a variable.
+
+```{r plot-geom-bar, fig.show="hide"}
+mpg %>% 
+  count(manufacturer) %>% 
+  ggplot() +
+  geom_bar(aes(manufacturer))
+```
+
+`geom_col()` uses a column to dictate the length of bars.
+```{r plot-geom-col, fig.show="hide"}
+mpg %>% 
+  count(manufacturer) %>% 
+  ggplot() +
+  geom_col(aes(x = manufacturer, y = n))
+```
+
+]
+
+.pull-right[
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='180px', ref.label="plot-geom-bar"}
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='180px', ref.label="plot-geom-col"}
+```
+
+]
+
+---
+
+## Some geoms depend on `stat` functions
+
+The `geom_bar()` function has a `stat` argument with the default value of `"count"`.
+
+We can force the geom to behave like `geom_col()` by changing the stat:
+
+.pull-left[
+```{r plot-geom-bar-stat-identity,  fig.show="hide"}
+mpg %>% 
+  count(manufacturer) %>% 
+  ggplot() +
+  geom_bar(aes(x = manufacturer,
+               y = n),
+           stat = "identity")
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='180px', ref.label="plot-geom-bar-stat-identity"}
+```
+]
+
+All of the goodness from the `stat` argument comes from the `stat_identity()` and `stat_count()` functions. 
+
+If you're building a complex chart it might be useful to directly call a [`stat_()` function](https://ggplot2.tidyverse.org/reference/#section-stats).
+
+---
+
+## Position things to resolve overlapping (I)
+
+Box and whisker diagrams hide a lot of detail
+
+.pull-left[
+```{r plot-bechdel-domgross-boxplot, fig.show="hide"}
+bechdel %>% 
+  filter(complete.cases(.),
+         domgross_2013 < 0.5e9) %>% 
+  ggplot(aes(clean_test, 
+             domgross_2013)) +
+  geom_boxplot() +
+  theme_gray(base_size = 25)
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='250px', ref.label="plot-bechdel-domgross-boxplot"}
+```
+]
+
+Let's add the data points to this chart with `geom_point()` and look at the position argument.
+
+---
+
+## Position things to resolve overlapping (II)
+
+The position argument can also be used to create three different types of bar chart:
+
+- "stack" creates a stacked bar chart
+
+- "fill" creates a proportional bar chart
+
+- "dodge" creates a grouped bar chart
+
+Let's create all 3 of these for the following dataset:
+
+```{r}
+gss_cat %>% 
+  count(relig, marital)
+```
+
+---
+
+## Geom layers are placed on top of one another
+
+```{r plot-mpg-spline-fit, fig.show="hide"}
+ggplot(mpg, 
+       aes(displ, hwy)) +
+  geom_point() +
+  geom_smooth(method = lm, 
+              formula = y ~ splines::bs(x, 3),
+              size = 5)
+```
+
+.pull-left[
+The `geom_smooth()` line is hiding data points.
+
+We could either swap the order of these geoms or change the `alpha` aesthetic.
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='300px', ref.label="plot-mpg-spline-fit"}
+```
+]

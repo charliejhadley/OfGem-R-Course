@@ -1,0 +1,99 @@
+---
+title: "User defined functions"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+# User-defined functions and ggplot2
+
+There are a few different reasons we might need to build "user-defined functions" when building charts interactive charts. 
+
+I've split the list into topics we will and won't cover.
+
+.pull-left[
+
+We **will** cover
+
+- Re-usable data formatting functions, `as_hc_foo_barchart()`
+
+- Re-usable charting functions, `leaflet_foo_choropleth()`
+]
+
+.pull-right[
+
+We **won't** cover
+
+- Some customisations require user-defined functions incorporating JavaScript.
+
+]
+
+
+<br>
+
+Let's build some toy functions to demonstrate how they work.
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Test: Our first function
+<p style='color:purple;margin-top:-40px'>SLIDE 1 OF 3</p>
+
+Let's create a new function called `power()` that does the following:
+
+- Takes two arguments, a and b
+
+- Calculates a^b
+
+```{r}
+to_the_power_of <- function(){
+  
+}
+```
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Test: Our first function
+<p style='color:purple;margin-top:-40px'>SLIDE 2 OF 3</p>
+
+Let's create a new function called `power()` that does the following:
+
+- Takes two arguments, a and b
+
+- Calculates a^b
+
+```{r}
+to_the_power_of <- function(base, exponent){
+  base^exponent
+}
+```
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Test: Our first function
+<p style='color:purple;margin-top:-40px'>SLIDE 3 OF 3</p>
+
+Q: How can we make `1` the default value for the `exponent` argument?
+
+```{r}
+to_the_power_of <- function(base, exponent){
+  base^exponent
+}
+```
+

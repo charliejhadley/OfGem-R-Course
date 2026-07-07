@@ -1,0 +1,54 @@
+---
+title: "Course Overview: <br>Materials Overview"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+# Course Overview
+
+This course is split into two types of activity:
+
+- Lecture Slides
+
+- Live/group coding
+
+---
+
+# Lecture Slides
+
+Lecture slides are written in `xaringan`-flavoured RMarkdown.
+
+At the end of conclusion of the course, you will be provided with the original RMarkdown files that generated the PDF files so that you may replicate the code from the slides.
+
+---
+
+# Live/group coding
+
+Most of our time will be spent creating R scripts and charts as a group.
+
+For some of these activities I will provide pre-written code, but in general I will write fresh code that you will copy to your machines.
+
+<hr>
+
+**Transcription errors are expected, unavoidable and part of the learning process**. 
+
+- I will highlight common coding errors that the group encounter, this will help you understand where special attention is required.
+
+- Please do ask for help in fixing your errors:
+  - There's no such thing as a stupid question 
+  - Experts and advanced users make the exact same mistakes that beginners do.
+
+- At the end of the course, you will be provided with all live code that I have written.
+
+
+

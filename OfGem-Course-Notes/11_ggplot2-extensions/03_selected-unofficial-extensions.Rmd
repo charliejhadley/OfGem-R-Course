@@ -1,0 +1,121 @@
+---
+title: "ggplot2 Extensions"
+subtitle: "Select unofficial extensions"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+# Selected official extensions
+
+We'll quickly cover some of the unofficial `{ggplot2}` extension packages that help demonstrate what can be done with `{ggplot2}`.
+
+---
+
+## {ggthemes}
+
+.pull-left[
+
+There are many good looking themes available in `{ggthemes}`.
+
+<img src='images/ggthemes.png'/>
+]
+
+.pull-left[
+
+The `{tvthemes}` package contains lots of fun themes based on popular tv shows.
+
+<center>
+<img src='images/tvthemes.png' height='300px'/>
+</center>
+]
+
+---
+
+## ggeasy (I)
+
+```{r plot-ggeasy, fig.show='hide'}
+library("ggeasy")
+library(tidyverse)
+ggplot(mtcars, aes(mpg, hp)) +
+  geom_point(aes(fill = gear)) +
+  easy_all_text_color("red") +
+  easy_move_legend("bottom") +
+  easy_y_axis_labels_size(20)
+```
+
+.pull-left[
+`{ggeasy}` radically simplifies many commonly frustrating chart customisations.
+
+Normally I would be cautious to recommend such a tool, but...
+]
+
+
+.pull-right[
+```{r, echo=FALSE,ref.label='plot-ggeasy'}
+```
+
+]
+
+---
+
+## ggeasy (II)
+
+Setting `teach = TRUE` will show the actual `{ggplot2}` code that would achieve the same as `{ggeasy}`
+
+```{r}
+gg_easy <- ggplot(mtcars, aes(mpg, hp)) +
+  geom_point(aes(fill = gear)) +
+  easy_all_text_color("red", teach = TRUE) +
+  easy_move_legend("bottom", teach = TRUE)
+```
+
+---
+
+## plotly and automatic interactive charts
+
+The `{plotly}` package allows us to build interactive charts - meaning it's an example of a htmlwidget.
+
+Specifically, it uses the [plot.ly](https://plot.ly) JavaScript dataviz framework.
+
+It also has the ability to magically convert `{ggplot2}` charts into interactive plotly charts.
+
+.pull-left[
+```{r plot-ggplotly, eval=FALSE}
+library("plotly")
+gg_easy %>% 
+  ggplotly()
+```
+
+There's only so much magic that `ggplotly()` can do.
+
+I recommend starting with a simple chart then try to customise it... and acknowledge you might need to just give up.
+
+]
+
+.pull-right[
+```{r echo=FALSE, message=FALSE, warning=FALSE, out.height='250px', out.width='100%'}
+library("plotly")
+gg_easy %>% 
+  ggplotly()
+```
+
+]
+
+
+
+
+
+
+

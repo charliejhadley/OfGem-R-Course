@@ -1,0 +1,180 @@
+---
+title: "Brackets in the R language"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+# Brackets matter
+
+It's crucial you can quickly distinguish betwen the different brackets in the R language, so that when you are:
+
+- Reading code... we know what's what
+
+- Writing code... we know what to write 
+
+- Fixing code... we can find missing brackets
+
+Let's test your knowledge of what brackets mean in the R language.
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Test: Round brackets `()`
+
+What do we know about the following code because there are `()`?
+
+```{r, eval=FALSE}
+praise::praise()
+```
+ 
+
+--
+
+`praise` is a function, round brackets are used to encapsulate (or wrap) arguments passed to a function.
+
+--
+
+As in the example above, some functions have default arguments so can be called simply with `praise()`
+
+--
+
+Multiple arguments are deliminated by commas, for example:
+
+```{r}
+rep("hello world", 2)
+```
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Test: Square Brackets `[]`
+
+What do we know about the following code because there are `[]`?
+
+```{r, eval=FALSE}
+islands["Timor"]
+```
+ 
+--
+
+`islands` is an object, the `[]` are being used to extract an element from the object.
+
+--
+
+In this instance, we are extracting an element by it's name "Timor".
+
+--
+
+Often items are extracted according to their "relative position in the object", which is called **indexing**
+
+```{r}
+islands[3]
+```
+
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Test: Curly brackets or braces `{}`
+
+What do the `{}` achieve in the following code?
+
+```{r, eval = FALSE}
+var_1 <- 239
+var_2 <- 151
+var_3 <- {var_1*var_2 + var_2} / var_2
+
+var_1 ^ {var_2 + var_3}
+```
+
+--
+
+Braces are used in the same way `()` are used when we write mathematics by hand, they allow multiple things to be done together.
+
+---
+
+# Braces in loops  and conditions
+
+Braces are used to denote the *body* of loops and condiitons:
+
+```{r, eval=FALSE}
+for (variable in vector) {
+  ## This is the body of the loop
+}
+```
+
+```{r, eval=FALSE}
+if (condition) {
+  ## This is the body of TRUE condition
+} else {
+  ## This is the body of the FALSE condition
+}
+```
+
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Test: foo$bar
+
+What do we know about `iris` because of the `$` in the following code?
+
+```{r, eval = FALSE}
+iris$Species
+```
+
+--
+
+`iris` is an object with named elements (specifically a `data.frame`), the `$` provides us autocompletion of names as we type.
+
+--
+
+We could just have well of indexed this object as follows:
+
+```{r, eval = FALSE}
+iris[, "Species"]
+```
+
+---
+
+# Indexing, subsetting and filtering data
+
+Most R users work with rectangular data stored in .csv/.xlsx files and need to extract rows that meet certain criteria. 
+
+This is an extremely common task that we'll perform many times during this course. 
+
+It's called filtering, subsetting or indexing, depending on the method that we choose.
+
+```{r message=FALSE, warning=FALSE, eval = FALSE}
+iris[which(iris$Species == "versicolor"), ] # indexing
+
+subset(iris, Species == "versicolor") # subseting
+```
+
+
+```{r message=FALSE, warning=FALSE, eval = FALSE}
+library("tidyverse")
+filter(iris, Species == "versicolor") # filtering
+```
+
+We'll strongly prefer filtering with the tidyverse for reasons we'll explain later.
+
+
+
+

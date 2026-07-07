@@ -1,0 +1,169 @@
+---
+title: "Scatter plots with {plotly}"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+background-color: #def3f7
+
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("highcharter")
+library("plotly")
+```
+
+
+# `r emo::ji("memo")` Where are we?
+<p style='color:purple;margin-top:-40px'>You should be in the <strong>eda-basics</strong> project</p>
+
+We're continuing to work in the `eda-basics` project, and adding code to the `bechdel-eda.R` script.
+
+---
+
+# plotly
+
+plotly uses the [plotly library](https://plotly.com/) to interactive charts.
+
+This package can be used freely without limitations on commercial applications.
+
+---
+
+# plotly() and ~
+
+To create a plotly chart we need to use the `plot_ly()` function.
+
+We then specify columns using the *formula syntax* - it'll automatically pick how to display the data
+
+```{r, eval = FALSE}
+bechdel %>% 
+  plot_ly(x = ~budget_2013,
+         y = ~domgross_2013,
+         color = ~clean_test)
+```
+
+```{r message=FALSE, warning=FALSE, echo=FALSE}
+bechdel %>% 
+  plot_ly(x = ~budget_2013,
+         y = ~domgross_2013,
+         color = ~clean_test) %>% 
+  layout(height = 300)
+```
+
+---
+
+# Where to find documentation
+
+While it is possible to create plotly chart with `plot_ly()` I'd recommend against it as it's harder to find documentation for what does what.
+
+Instead, use the following:
+
+.pull-left[
+```{r, eval=FALSE}
+data %>% 
+  plot_ly() %>% 
+  add_trace(type = "violin",
+            ...) %>% 
+  layout()
+```
+]
+
+.pull-right[
+
+- Search [plotly.com/r/reference](https://plotly.com/r/reference) for the trace type you want
+
+- Search [plotly.com/r/reference/layout/](https://plotly.com/r/reference/layout/) for the layout options you want
+]
+
+---
+
+# Labelling our axes
+
+```{r, eval=FALSE}
+bechdel %>% 
+  plot_ly() %>% 
+  add_trace(type = "scatter",
+            x = ~budget_2013,
+            y = ~domgross_2013,
+            color = ~clean_test) %>% 
+  layout(yaxis = list(
+    tickprefix = "$"
+  ),
+  xaxis = list(
+    tickprefix = "$"
+  ))
+```
+
+---
+
+# Tooltips in plotly
+
+The contents of tooltips is controlled with the `hoverinfo` attribute.
+
+However! This is different for each **trace**.
+
+You can find the documentation for each trace as follows:
+
+> plotly.com/r/reference/{trace}/#{trace}-hoverinfo
+
+.pull-left[
+Extra content can be added to all tooltips by adding 
+
+`text = ~tooltip_column`
+
+to `add_trace()`
+]
+
+.pull-right[
+<img src='images/plotly-tooltip-format.png' width='100%'/>
+]
+
+---
+
+# Labelling our movies
+
+We can add the name of our movie to the tooltip as follows:
+
+```{r, eval=FALSE}
+bechdel %>% 
+  plot_ly() %>% 
+  add_trace(type = "scatter",
+            x = ~budget_2013,
+            y = ~domgross_2013,
+            color = ~clean_test,
+            text = ~title)
+```
+
+---
+
+# Formatting numbers in tooltips
+
+plotly makes use of a popular JavaScript solution for formatting numbers - [`d3-format`](https://github.com/d3/d3-format).
+
+In principle, this means it is easy to format numbers. 
+
+> This tool interactively demonstrates how to format large numbers with d3-format [bl.ocks.org/zanarmstrong/05c1e95bf7aa16c4768e](http://bl.ocks.org/zanarmstrong/05c1e95bf7aa16c4768e)
+
+<hr>
+
+... however, there are pitfalls. If you wanted "$X Billions" to show in your tooltip you would 
+
+---
+
+# Learning more about plotly
+
+The [Interactive Web-based Data Visualisation with R, plotly and shiny](https://plotly-r.com/index.html) book can be read online for free.
+
+It's also worthwhile mentioning that the attributes can be interactively explored with `plotly::schema()
+

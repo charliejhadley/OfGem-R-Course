@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+  <head>
+    <title>RStudio and R Packages</title>
+    <meta charset="utf-8" />
+    <meta name="author" content="Charlie Joey Hadley" />
+    <script src="libs/header-attrs-2.31/header-attrs.js"></script>
+    <link rel="stylesheet" href="www/default.css" type="text/css" />
+    <link rel="stylesheet" href="www/default-fonts.css" type="text/css" />
+    <link rel="stylesheet" href="www/visible-data-style.css" type="text/css" />
+  </head>
+  <body>
+    <textarea id="source">
+class: center, middle, inverse, title-slide
+
+.title[
+# RStudio and R Packages
+]
+.author[
+### Charlie Joey Hadley
+]
+
+---
+
+
+# &lt;img src="images/RStudioLogo.png" height="100px" alt = RStudio/&gt;
+
+RStudio is provides the **most rich and fullest** experience of the R language and what you can do with R.
+
+RStudio is a free, open-source IDE (integrated development environment)...
+
+## What's an IDE?
+
+IDEs are applications designed and used by software developers to assist in the development, debugging and testing of code bases.
+
+If you're writing R scripts, **you're an R developer** and you'll find benefits to using and IDE to develop your code base. Even if it's only a few lines long.
+
+---
+
+# RStudio and Data Science
+
+RStudio is not just an IDE. It's awesome. 
+
+In this course, we'll make use of the following features:
+
+- Relative file paths and transportable code thanks to RStudio projects
+
+- Built-in documentation reader
+
+- Built-in tools for designing and running Shiny apps
+
+- Built-in viewer for interactive dataviz built with `{htmlwidgets}`
+
+- Support for add-ins to improve user experience, including `{reprex}` and `{styler}`
+
+---
+
+background-color: #def3f7
+
+# 📝 TASK: Get familiar with RStudio
+
+Let's make sure you can do the following:
+
+- Identify the console, environment and files tab
+
+- Understand the difference between script files and console
+
+- Create new script files
+
+---
+
+# Base R and R Packages
+
+When R is installed on your computer the machinery necessary to run R code is added to your computer and a number of "base" packages&lt;sup&gt;1&lt;/sup&gt; including; `stats`, `utils` and `graphics`. 
+
+These packages will not get you far in life, unless you're prepared to write a **lot** of code from scratch. 
+
+But you can guarantee that any code samples you see online referring to "base R" will work without having to install additional libraries.
+
+.footnote[
+[1] See &lt;a href="http://stackoverflow.com/a/9705725/1659890"&gt;stackoverflow.com/a/9705725/1659890&lt;/a&gt; for further details.
+]
+
+---
+
+# The 3 steps to using R packages
+
+In general, if you want to make use of an R package these are the steps you must go through:
+
+1. Install package on your machine&lt;sup&gt;1&lt;/sup&gt;
+
+1. Load package in your script file
+
+1. Use the functions/data sets loaded from your package
+
+.footnote[
+[1] You only need to do this once per machine.
+]
+
+---
+
+# 1. Installing R packages
+
+We use the following function to install a package:
+
+
+``` r
+install.packages("ggplot2")
+```
+
+It's highly recommend you *only write this code in your console* and **never in your script file**.
+
+&lt;br&gt;
+
+- Packages only need to be installed once.
+
+- `install.packages` will try to install the latest CRAN version of a package
+
+- The latest CRAN version of your package *may* affect your code's output
+
+---
+
+# 🗒 ASIDE: Packages/Libraries
+
+For all intents and purposes, library and package can be used completely interchangeably in R.
+
+However, there is a general rule of thumb:
+
+- When the thing is **not being used on your local machine** it is usually called a package:
+
+    - We install, update and remove packages.
+    - We develop packages.
+    - We search for packages online.
+    - We look up a function from a package.
+
+- When the thing **is being used on your local machine** it is called a library:
+
+    - We load a library.
+    - The directory containing a package on your local machine is called the package library.
+
+---
+
+background-color: #def3f7
+
+# 📝 Task: Install `{ggplot2}`
+
+&lt;p style='color:purple;margin-top:-40px'&gt;SLIDE 1 OF 2&lt;/p&gt;
+
+1. Run `install.packages("ggplot2")` in the console
+
+---
+
+background-color: #def3f7
+
+# 📝 Task: Install `{ggplot2}`
+
+&lt;p style='color:purple;margin-top:-40px'&gt;SLIDE 2 OF 2&lt;/p&gt;
+
+1. Run `install.packages("ggplot2")` in the console
+
+1. In a script file, expose the functions in the package by typing
+
+&lt;img src='images/ggplot2-function-complete.png'/&gt;
+
+---
+
+# 2. Loading packages
+
+Packages are designed to be loaded as follows:
+
+
+``` r
+library("ggplot2")
+```
+
+This achieves the following:
+
+- `{ggplot2}` functions are now available in RStudio's auto-completion
+- any datasets&lt;sup&gt;2&lt;/sup&gt; from the package are available for us to use
+
+.footnote[
+[1] Loaded/attached... it's fairly complicated.
+
+[2] For instance, a dataset about Star Wars is made available when the `{dplr}` package is loaded.
+]
+
+---
+
+# 3. Using packages
+
+You're now free to use the package as the developer intended.
+
+However, there are several big sanity warnings when it comes to using packages:
+
+- The package might be written poorly (unoptimised, or with incorrect assumptions)
+
+- The package may well become unsupported in the future if the developer does not maintain it
+
+- Not all packages are designed to play nicely with one another, manipulating your code to play nice with `{obnoxiousR}` might be harder than simply writing in base R
+
+---
+
+background-color: #def3f7
+
+# 🤕 Common Errors: Packages
+&lt;p style='color:purple;margin-top:-40px'&gt;SLIDE 1 OF 3&lt;/p&gt;
+
+1. Forgetting to **install** a package
+
+&lt;img src='images/fail-to-find-package.png'/&gt;
+
+If you see this error it's because you've either misspelled the package, or forgotten to install it.
+
+You can fix this by installing the package in your console and then trying to load the package again.
+
+---
+
+background-color: #def3f7
+
+# 🤕 Common Errors: Packages
+&lt;p style='color:purple;margin-top:-40px'&gt;SLIDE 2 OF 3&lt;/p&gt;
+
+1. Forgetting to **install** a package
+
+1. Forgetting to **load** a package
+
+&lt;img src='images/fail-to-find-function.png'/&gt;
+
+If you see this error it's because R can't find the function you've written.
+
+It could be misspelled, or you may have forgotten to load the library.
+
+Fix this by running `library("package")`.
+
+---
+
+background-color: #def3f7
+
+# 🤕 Common Errors: Packages
+&lt;p style='color:purple;margin-top:-40px'&gt;SLIDE 3 OF 3&lt;/p&gt;
+
+1. Forgetting to **install** a package
+
+1. Forgetting to **load** a package
+
+&lt;hr&gt;
+
+Best Practice: Always load packages at the top of your script files.
+
+&lt;hr&gt;
+
+To aid you in reading these materials, we follow two conventions:
+
+- `{ggplot2}` means the *package* ggplot2.
+
+- `ggplot()` means a *function* called ggplot&lt;sup&gt;1&lt;/sup&gt;.
+
+
+.footnote[
+[1] This is good advice to improve the [accessibility of RMarkdown documents](https://r-resources.massey.ac.nz/rmarkdown/).
+]
+    </textarea>
+<style data-target="print-only">@media screen {.remark-slide-container{display:block;}.remark-slide-scaler{box-shadow:none;}}</style>
+<script src="https://remarkjs.com/downloads/remark-latest.min.js"></script>
+<script src="https://platform.twitter.com/widgets.js"></script>
+<script>var slideshow = remark.create({
+  "highlightStyle": "github",
+  "highlightLines": true,
+  "countIncrementalSlides": true
+});
+if (window.HTMLWidgets) slideshow.on('afterShowSlide', function (slide) {
+  window.dispatchEvent(new Event('resize'));
+});
+(function(d) {
+  var s = d.createElement("style"), r = d.querySelector(".remark-slide-scaler");
+  if (!r) return;
+  s.type = "text/css"; s.innerHTML = "@page {size: " + r.style.width + " " + r.style.height +"; }";
+  d.head.appendChild(s);
+})(document);
+
+(function(d) {
+  var el = d.getElementsByClassName("remark-slides-area");
+  if (!el) return;
+  var slide, slides = slideshow.getSlides(), els = el[0].children;
+  for (var i = 1; i < slides.length; i++) {
+    slide = slides[i];
+    if (slide.properties.continued === "true" || slide.properties.count === "false") {
+      els[i - 1].className += ' has-continuation';
+    }
+  }
+  var s = d.createElement("style");
+  s.type = "text/css"; s.innerHTML = "@media print { .has-continuation { display: none; } }";
+  d.head.appendChild(s);
+})(document);
+// delete the temporary CSS (for displaying all slides initially) when the user
+// starts to view slides
+(function() {
+  var deleted = false;
+  slideshow.on('beforeShowSlide', function(slide) {
+    if (deleted) return;
+    var sheets = document.styleSheets, node;
+    for (var i = 0; i < sheets.length; i++) {
+      node = sheets[i].ownerNode;
+      if (node.dataset["target"] !== "print-only") continue;
+      node.parentNode.removeChild(node);
+    }
+    deleted = true;
+  });
+})();
+// add `data-at-shortcutkeys` attribute to <body> to resolve conflicts with JAWS
+// screen reader (see PR #262)
+(function(d) {
+  let res = {};
+  d.querySelectorAll('.remark-help-content table tr').forEach(tr => {
+    const t = tr.querySelector('td:nth-child(2)').innerText;
+    tr.querySelectorAll('td:first-child .key').forEach(key => {
+      const k = key.innerText;
+      if (/^[a-z]$/.test(k)) res[k] = t;  // must be a single letter (key)
+    });
+  });
+  d.body.setAttribute('data-at-shortcutkeys', JSON.stringify(res));
+})(document);
+(function() {
+  "use strict"
+  // Replace <script> tags in slides area to make them executable
+  var scripts = document.querySelectorAll(
+    '.remark-slides-area .remark-slide-container script'
+  );
+  if (!scripts.length) return;
+  for (var i = 0; i < scripts.length; i++) {
+    var s = document.createElement('script');
+    var code = document.createTextNode(scripts[i].textContent);
+    s.appendChild(code);
+    var scriptAttrs = scripts[i].attributes;
+    for (var j = 0; j < scriptAttrs.length; j++) {
+      s.setAttribute(scriptAttrs[j].name, scriptAttrs[j].value);
+    }
+    scripts[i].parentElement.replaceChild(s, scripts[i]);
+  }
+})();
+(function() {
+  var links = document.getElementsByTagName('a');
+  for (var i = 0; i < links.length; i++) {
+    if (/^(https?:)?\/\//.test(links[i].getAttribute('href'))) {
+      links[i].target = '_blank';
+    }
+  }
+})();
+// adds .remark-code-has-line-highlighted class to <pre> parent elements
+// of code chunks containing highlighted lines with class .remark-code-line-highlighted
+(function(d) {
+  const hlines = d.querySelectorAll('.remark-code-line-highlighted');
+  const preParents = [];
+  const findPreParent = function(line, p = 0) {
+    if (p > 1) return null; // traverse up no further than grandparent
+    const el = line.parentElement;
+    return el.tagName === "PRE" ? el : findPreParent(el, ++p);
+  };
+
+  for (let line of hlines) {
+    let pre = findPreParent(line);
+    if (pre && !preParents.includes(pre)) preParents.push(pre);
+  }
+  preParents.forEach(p => p.classList.add("remark-code-has-line-highlighted"));
+})(document);</script>
+
+<script>
+slideshow._releaseMath = function(el) {
+  var i, text, code, codes = el.getElementsByTagName('code');
+  for (i = 0; i < codes.length;) {
+    code = codes[i];
+    if (code.parentNode.tagName !== 'PRE' && code.childElementCount === 0) {
+      text = code.textContent;
+      if (/^\\\((.|\s)+\\\)$/.test(text) || /^\\\[(.|\s)+\\\]$/.test(text) ||
+          /^\$\$(.|\s)+\$\$$/.test(text) ||
+          /^\\begin\{([^}]+)\}(.|\s)+\\end\{[^}]+\}$/.test(text)) {
+        code.outerHTML = code.innerHTML;  // remove <code></code>
+        continue;
+      }
+    }
+    i++;
+  }
+};
+slideshow._releaseMath(document);
+</script>
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+(function () {
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src  = 'https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-MML-AM_CHTML';
+  if (location.protocol !== 'file:' && /^https?:/.test(script.src))
+    script.src  = script.src.replace(/^https?:/, '');
+  document.getElementsByTagName('head')[0].appendChild(script);
+})();
+</script>
+  </body>
+</html>

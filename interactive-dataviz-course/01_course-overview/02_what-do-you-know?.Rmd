@@ -1,0 +1,181 @@
+---
+title: "Course Overview: <br>What do you already know?"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+# What does it mean to know R?
+
+R is not software.
+
+R is a programming language. This means one can't really *know R*.
+
+Instead, one develops a **fluency in R** for solving **specific problems**.
+
+---
+
+# Fluency in R
+
+Once you've solved a few different problems in R you'll have the reflexes to solve new types of problems.
+
+This kind of fluency will require you to have a grasp of the following types of things:
+
+- R syntax
+
+- R packages
+
+- R programming patterns [using specific packages]
+
+Let's check your general R knowledge before getting lost in syntax
+
+---
+
+# R & RStudio
+
+For simplicity, let's raise hands for these questions:
+
+- Who has never used R before?
+
+--
+
+- Who has never used RStudio before?
+
+---
+
+background-image: url("images/copying-and-pasting-from-stackoverflow.jpg")
+background-position: 95% 10%
+background-size: 230px
+
+# R & RStudio
+
+For simplicity, let's raise hands for these questions:
+
+- Who has never used R before?
+
+- Who has never used RStudio before?
+
+- A question in three parts
+  - Put up your hand if you've R before
+  - Leave your hand up if you feel like you write your own code
+  - Put your hand down if you feel like you mostly copypasta code from Google<sup>1</sup>
+  
+.footnote[
+[1] - Copying and pasting is **never cheating**. It's how even the most experienced programmers work, and used correctly it can help reduce transcription errors.
+]
+
+---
+
+# RStudio Workflows
+
+For simplicity, let's raise hands for these questions:
+
+- Who uses RStudio projects?
+
+- Who writes `setwd()` at the top of their script files?
+
+---
+
+# ggplot2
+
+For simplicity, let's raise hands for these questions:
+
+- Who has used `{ggplot2}` before?
+
+- Does anyone have an opinion on `{ggplot2}` vs `plot()` and its friends?
+
+---
+
+# R Syntax spot check
+
+For simplicity, let's raise hands for these questions:
+
+- Who knows what this thing `%>%` is called? 
+
+- Who has created their own "user-defined functions" when writing code?
+
+- Who has used `lapply`, `sapply`, `mapply` or any related function?
+
+---
+
+# Tidyverse
+
+For simplicity, let's raise hands for these questions:
+
+- Who has heard of the `tidyverse`?
+
+- Does anyone use `{dplyr}`?
+
+---
+
+# Interactive dataviz with R and htmlwidgets
+
+.pull-left[
+```{r echo=FALSE, message=FALSE, warning=FALSE, out.width="350px"}
+library("leaflet")
+library("sf")
+quakes %>%
+  st_as_sf(coords = c("long", "lat")) %>%
+  leaflet() %>%
+  addProviderTiles(providers$Esri.OceanBasemap) %>%
+  addCircleMarkers(clusterOptions = markerClusterOptions())
+```
+]
+
+.pull-right[
+- Did you know you can create interactive maps with the `{leaflet}` package?
+]
+
+---
+
+# Interactive dataviz with R and htmlwidgets
+
+.pull-left[
+```{r echo=FALSE, message=FALSE, warning=FALSE, out.width="350px"}
+library("highcharter")
+library("tidyverse")
+
+iris %>%
+  hchart(
+    type = "scatter",
+    hcaes(
+      x = Petal.Width,
+      y = Sepal.Length,
+      group = Species
+    )
+  )
+
+
+```
+]
+
+.pull-right[
+- Did you know you can create interactive maps with the `{leaflet}` package?
+
+- Did you know you can create interactive charts with `{highcharter}` or `{plotly}`?
+
+- Did you know that these interactive charts are called `{htmlwidgets}`, and you can learn more at [htmlwidgets.org](http://htmlwidgets.org)
+]
+
+---
+
+# RMarkdown
+
+For simplicity, let's raise hands for these questions:
+
+- Have you heard of `RMarkdown`?
+
+- Did you know you can create HTML, PDF and PowerPoint presentations with `RMarkdown`?
+
+- Did you know you can create HTML, PDF and MS Word reports with `RMarkdown`?
+
+- Did you know you can create blogs and websites with `RMarkdown`?

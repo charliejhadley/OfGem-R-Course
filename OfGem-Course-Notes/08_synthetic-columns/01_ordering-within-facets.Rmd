@@ -1,0 +1,580 @@
+---
+title: "Synthetic Columns"
+subtitle: "Sometimes you need additional columns"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, cache = TRUE)
+```
+
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("gapminder")
+library("patchwork")
+```
+
+# Complex charts
+
+We can use `{ggplot2}` to build *almost* any chart.
+
+Some charts are complex enough that it's not enough to use `{forcats}` for controlling the order of things - we need to use synthetic columns and datasets. Ordered faceted charts are a great example of this.
+
+```{r plot-show-off-stacked-facet-gss-cat, echo=FALSE, fig.dim=c(8, 4), message=FALSE, warning=FALSE, dpi=150}
+stacked_gss_cat <- gss_cat %>% 
+  mutate(party_clean = case_when(
+    str_detect(partyid, "democrat") ~ "Democrat",
+    str_detect(partyid, "republican") ~ "Republican",
+    str_detect(partyid, "Ind") ~ "Independent",
+    TRUE ~ "Other"
+  )) %>% 
+  mutate(marital = as.character(marital)) %>% 
+  group_by(year, party_clean, marital) %>% 
+  summarise(mean_tv_hours = mean(tvhours, na.rm = TRUE)) %>% 
+  mutate(mean_tv_hours = if_else(is.nan(mean_tv_hours), 0, mean_tv_hours)) %>% 
+  ungroup() %>% 
+  group_by(year, party_clean) %>% 
+  mutate(total_hours = sum(mean_tv_hours)) %>% 
+  ungroup() %>% 
+  arrange(year, total_hours)
+
+stacked_ordering <- stacked_gss_cat %>% 
+  select(year, party_clean, total_hours) %>% 
+  unique() %>% 
+  mutate(order_column = row_number())
+
+stacked_post_join <- stacked_gss_cat %>% 
+  inner_join(stacked_ordering)
+
+stacked_post_join %>%
+  ggplot(aes(
+    x = order_column,
+    #in_facet_order_score_type,
+    y = mean_tv_hours,
+    fill = marital,
+    group = year
+  )) +
+  geom_col() +
+  facet_wrap(year ~., 
+             scales = "free", 
+             drop = TRUE, 
+             shrink = TRUE) +
+  scale_x_continuous(breaks = stacked_ordering$order_column, 
+                     labels = stacked_ordering$party_clean) +
+  coord_flip() +
+  theme(legend.position = c(1., 0.05), 
+        legend.justification = c(1, 0),
+        legend.direction="horizontal") +
+  guides(fill = guide_legend(nrow = 3,
+                             title = "")) +
+  labs(x = "")
+```
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: Create a new project
+
+Let's create a new project to demonstrate how to use synthetic columns
+
+1. Create a new project called `synthetic-columns`
+
+1. Create a new script file called something like `ordering-within-facets.R`
+
+1. Load the following packages at the top of your script:
+
+```{r, eval=FALSE,include=TRUE}
+library("tidyverse")
+```
+
+---
+
+## Cleaning up gss_cat
+
+We're going to use a slightly cleaner version of the `gss_cat` dataset for the rest of this tutorial.
+
+```{r}
+gss_clean <- gss_cat %>% 
+  mutate(party_clean = case_when(
+    str_detect(partyid, "democrat") ~ "Democrat",
+    str_detect(partyid, "republican") ~ "Republican",
+    str_detect(partyid, "Ind") ~ "Independent",
+    TRUE ~ "Other"
+  ))
+```
+
+---
+
+## Facetting formulae (I)
+
+Both `facet_wrap()` and `facet_grid()` expect a formula in the first argument.
+
+This is a formula: `facet_a ~ facet_b`
+
+How do we know it's a formula?
+
+```{r}
+class(facet_a ~ facet_b)
+```
+
+---
+
+## Facetting formulae (II)
+
+It's more traditional to see formulae written in this format:
+
+```{r, eval=FALSE}
+y ~ x
+```
+
+Therefore the two parts of a facet formula represent the following:
+
+- the LHS represents facet rows
+
+- the RHS represents facet columns
+
+---
+
+## facet_grid()
+
+Using `facet_grid()` allows us to compare multiple faceting variables
+
+```{r plot-gss-clean-grid, message=FALSE, warning=FALSE, fig.show='hide'}
+gss_clean %>% 
+  ggplot(aes(x = age,
+             y = tvhours)) +
+  geom_point() +
+  facet_grid(marital ~ party_clean)
+```
+
+---
+
+## facet_grid() (II)
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, dpi=75, ref.label="plot-gss-clean-grid", fig.dim=c(10,5)}
+```
+
+---
+
+## facet_wrap()
+
+If you're only faceting by one variable use `facet_wrap()`
+
+.pull-left[
+
+- Make facets rows
+
+```{r plot-gss-clean-wrap-rows, message=FALSE, warning=FALSE, fig.show='hide'}
+gss_cat %>% 
+  ggplot(aes(x = age,
+             y = tvhours)) +
+  geom_point() +
+  facet_wrap(marital ~ .)
+```
+
+- Make facets columns
+
+```{r plot-gss-clean-wrap-columns, message=FALSE, warning=FALSE, fig.show='hide'}
+gss_cat %>% 
+  ggplot(aes(x = age,
+             y = tvhours)) +
+  geom_point() +
+  facet_grid(~ marital)
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, dpi=75, ref.label="plot-gss-clean-wrap-rows", fig.dim=c(10,5)}
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, dpi=75, ref.label="plot-gss-clean-wrap-columns", fig.dim=c(10,5)}
+```
+]
+
+---
+
+## What should we build?
+
+Let's build charts that achieve the following:
+
+- Compare mean number of tv hours watched broken down by year and political party... using a normal bar chart
+
+- Compare mean number of tv hours watched broken down by year, political party and marital status... using a stacked bar chart
+
+We'll need the following datasets:
+
+```{r message=FALSE, warning=FALSE}
+gss_normal_bars <- gss_clean %>% 
+  group_by(year, party_clean) %>% 
+  summarise(mean_tv_hours = mean(tvhours, na.rm = TRUE)) %>% 
+  ungroup()
+
+gss_stacked_bars <- gss_clean %>% 
+  group_by(year, party_clean, marital) %>% 
+  summarise(mean_tv_hours = mean(tvhours, na.rm = TRUE)) %>% 
+  mutate(mean_tv_hours = if_else(is.nan(mean_tv_hours), 
+                                 0, 
+                                 mean_tv_hours)) %>% 
+  ungroup()
+```
+
+---
+
+## geom_col() and coord_flip()
+
+Before March 2020 it was **annoying** to create a horizontal bar chart.
+
+We **had** to write this code:
+
+```{r, eval=FALSE}
+gss_normal_bars %>% 
+  ggplot(aes(x = party_clean,
+             y = mean_tv_hours)) +
+  geom_col() +
+* coord_flip()
+```
+
+This [blogpost](https://www.tidyverse.org/blog/2020/03/ggplot2-3-3-0/#bi-directional-geoms-and-stats) introduces these great new bi-directional geoms!
+
+> Which is great!
+
+> But.
+
+> If we want to manipulate bar order across facets we **MUST** continue to use this outdated syntax.
+
+---
+
+## Normal bar chart (I)
+
+By using `scales = "free"` we can see that the bars *should* be ordered differently within each year.
+
+```{r, fig.dim=c(8, 3), dpi=150}
+gss_normal_bars %>%
+  ggplot(aes(x = party_clean,
+             y = mean_tv_hours)) +
+  geom_col() +
+  coord_flip() +
+  facet_wrap(~ year, scales = "free", nrow = 2)
+```
+
+---
+
+## Normal bar chart (II)
+
+We need to follow this workflow:
+
+1. Add a column (`index_column`) to the data that is ordered across all the facets.
+
+1. Store this updated `tibble` as a variable (e.g. `bar_data`) for use in Step 4
+
+1. Replace the original `x` aesthetic (e.g. `cateogories`) of the chart with this new column.
+
+1. Use `scale_x_continuous()` to replace the `index_column` values with the original `categories`
+
+```{r, eval=FALSE}
+scale_x_continuous(breaks = bar_data$index_column,
+                   labels = bar_data$categories)
+```
+
+---
+
+## Normal bar chart (III)
+
+We need to follow this workflow:
+
+1. Add a column (`index_column`) to the data that is ordered across all the facets.
+
+1. Store this updated `tibble` as a variable (e.g. `bar_data`) for use in Step 4
+
+```{r}
+gss_normal_bars <- gss_normal_bars %>% 
+  arrange(year, mean_tv_hours) %>% 
+  mutate(index_column = row_number())
+```
+
+---
+
+## Normal bar chart (IV)
+
+We need to follow this workflow:
+
+.pull-left[
+1. Add a column (`index_column`) to the data that is ordered across all the facets.
+
+1. Store this updated `tibble` as a variable (e.g. `bar_data`) for use in Step 4
+
+1. Replace the original `x` aesthetic (e.g. `cateogories`) of the chart with this new column.
+
+... the axes labels are currently useless!
+]
+
+.pull-right[
+```{r}
+gg_normal_bars <- 
+  gss_normal_bars %>% 
+  ggplot(aes(x = index_column,
+             y = mean_tv_hours)) +
+  geom_col() +
+  facet_wrap(~ year, 
+             scales = "free",
+             nrow = 2) +
+  coord_flip()
+```
+
+```{r plot-normal-bars-index-column, fig.show='hide', echo=FALSE}
+gss_normal_bars %>% 
+  ggplot(aes(x = index_column,
+             y = mean_tv_hours)) +
+  geom_col() +
+  facet_wrap(~ year, 
+             scales = "free",
+             nrow = 2) +
+  coord_flip() +
+  theme(axis.text.y = element_text(size = 20))
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, dpi=75, ref.label="plot-normal-bars-index-column", fig.dim=c(10,5)}
+```
+]
+
+---
+
+## Normal bar chart (V)
+
+Step 4: Use `scale_x_continuous()` to replace the `index_column` values with the original `categories`
+
+```{r, eval=FALSE}
+gss_normal_bars +
+  scale_x_continuous(
+    breaks = gss_normal_bars$index_column,
+    labels = gss_normal_bars$party_clean,
+    expand = c(0,0)
+  )
+```
+
+```{r plot-normal-bars-finished, echo=FALSE, fig.show='hide'}
+gg_normal_bars +
+  scale_x_continuous(
+    breaks = gss_normal_bars$index_column,
+    labels = gss_normal_bars$party_clean,
+    expand = c(0,0)
+  ) +
+  theme(axis.text.y = element_text(face = "bold"))
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, dpi=75, ref.label="plot-normal-bars-finished", fig.dim=c(10,5)}
+```
+
+---
+
+## Stacked bar chart (I)
+
+Before we proceed, make sure that you're removing `NaN` values using the code from before:
+
+```{r, eval=FALSE}
+gss_stacked_bars <- gss_clean %>% 
+  group_by(year, party_clean, marital) %>% 
+  summarise(mean_tv_hours = mean(tvhours, na.rm = TRUE)) %>% 
+*  mutate(mean_tv_hours = if_else(is.nan(mean_tv_hours), 
+*                                  0, 
+*                                  mean_tv_hours)) %>% 
+  ungroup()
+```
+
+If you don't remove these then the ordering for some years will be wrong!
+
+---
+
+## Stacked bar chart (II)
+
+Let's break the chart down into easy to use parts:
+
+- Facets: We're faceting by year.
+
+- Categories: The y-axis within each year comes from the `party_clean` column.
+
+- Sub-categories: The filled stacks within each bar come from the `marital` column. 
+
+---
+
+## Stacked bar chart (III)
+
+... there are a lot of steps!
+
+1. Add a column (`total_hours`) to the data that stores the total observations within each **faceted category**
+
+1. Create a new tibble (`stacked_ordering`) containing the **unique** combinations of the facets, categories and sub-categories **ordered** by facets then faceted category (`total_hours`)
+
+1. Use `row_number()` to add an `index_column()` to this `stacked_ordering` tibble
+
+1. Join the `bar_data` and `stacked_ordering` tibbles
+
+1. Replace the original `x` aesthetic (e.g. `cateogories`) of the chart with the `index_column`.
+
+1. Use `scale_x_continuous()` to replace the `index_column` values with values from `stacked_ordering`
+
+---
+
+## Stacked bar chart (IV)
+
+1. Add a column (`total_hours`) to the data that stores the total observations within each **faceted category**
+
+```{r}
+gss_stacked_bars <- gss_stacked_bars %>% 
+  group_by(year, party_clean) %>% 
+  mutate(total_hours = sum(mean_tv_hours)) %>% 
+  ungroup()
+```
+
+---
+
+## Stacked bar chart (V)
+
+Step 2: Create a new tibble (`stacked_ordering`) containing the **unique** combinations of the facets, categories and sub-categories **ordered** by facets then faceted category (`total_hours`)
+
+Step 3:  Use `row_number()` to add an `index_column()` to this `stacked_ordering` tibble
+
+```{r}
+stacked_ordering <- gss_stacked_bars %>% 
+  select(year, party_clean, total_hours) %>% 
+  unique() %>%
+  arrange(year, total_hours) %>% 
+  mutate(order_column = row_number())
+```
+
+---
+
+## Stacked bar chart (VI)
+
+Step 4: Join the `bar_data` and `stacked_ordering` tibbles
+
+```{r}
+gss_stacked_bars <- gss_stacked_bars %>% 
+  left_join(stacked_ordering)
+```
+
+---
+
+## Stacked bar chart (VII)
+
+```{r plot-stacked-bars-index-column, fig.show='hide', echo=FALSE}
+gss_stacked_bars %>%
+  ggplot(aes(
+    x = order_column,
+    #in_facet_order_score_type,
+    y = mean_tv_hours,
+    fill = marital,
+    group = year
+  )) +
+  geom_col() +
+  facet_wrap(year ~., 
+             scales = "free", 
+             nrow = 2) +
+  theme(axis.text.y = element_text(size = 20)) +
+  coord_flip()
+```
+
+.pull-left[
+Step 5: Replace the original `x` aesthetic (e.g. `cateogories`) of the chart with the `index_column`.
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, dpi=75, ref.label="plot-stacked-bars-index-column", fig.dim=c(10,7)}
+```
+]
+
+.pull-right[
+```{r}
+gg_stacked_bars <- 
+  gss_stacked_bars %>%
+  ggplot(aes(
+    x = order_column,
+    y = mean_tv_hours,
+    fill = marital,
+    group = year
+  )) +
+  geom_col() +
+  facet_wrap(year ~., 
+             scales = "free", 
+             nrow = 2) +
+  coord_flip()
+```
+
+]
+
+---
+
+## Stacked bar chart (VIII)
+
+Step 6: Use `scale_x_continuous()` to replace the `index_column` values with values from `stacked_ordering`
+
+```{r plot-stacked-finished, fig.show='hide'}
+gg_stacked_bars +
+  scale_x_continuous(breaks = stacked_ordering$order_column, 
+                     labels = stacked_ordering$party_clean)
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, dpi=75, ref.label="plot-stacked-finished", fig.dim=c(15,6)}
+```
+
+---
+
+# Building up a stacked bar chart
+
+
+```{r}
+stacked_gss_cat <- gss_stacked_bars %>% 
+  group_by(year, party_clean) %>% 
+  mutate(total_hours = sum(mean_tv_hours)) %>% 
+  ungroup()
+
+stacked_ordering <- stacked_gss_cat %>% 
+  select(year, party_clean, total_hours) %>% 
+  unique() %>%
+  arrange(year, total_hours) %>% 
+  mutate(order_column = row_number())
+
+stacked_post_join <- stacked_gss_cat %>% 
+  left_join(stacked_ordering)
+
+stacked_post_join %>%
+  ggplot(aes(
+    x = order_column,
+    #in_facet_order_score_type,
+    y = mean_tv_hours,
+    fill = marital,
+    group = year
+  )) +
+  geom_col() +
+  facet_wrap(year ~., 
+             scales = "free", 
+             drop = TRUE, 
+             shrink = TRUE) +
+  scale_x_continuous(breaks = stacked_ordering$order_column, 
+                     labels = stacked_ordering$party_clean) +
+  coord_flip()
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+

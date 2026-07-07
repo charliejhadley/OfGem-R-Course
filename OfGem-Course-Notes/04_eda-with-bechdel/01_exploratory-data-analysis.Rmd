@@ -1,0 +1,227 @@
+---
+title: "Exploratory Data Analysis (EDA) with ggplot2"
+subtitle: "What is EDA?"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+# Buzzword: Exploratory Data Analysis (I)
+
+Properly understanding a buzzword helps in a number of ways:
+
+- Demystification: usually buzzwords aren't as scary as they initially appear
+
+- You can actively add them to your CV etc
+
+- You can see through folks who are speaking **buzzword platitudes**.
+
+---
+
+# Buzzword: Exploratory Data Analysis (II)
+
+Exploratory Data Analysis (EDA) is all about exploring and understanding dataset, for example:
+
+.pull-left[
+
+- Exploring the size of datasets
+
+- Finding missing values
+
+- Finding incorrectly formatted values
+
+- Finding min/max values
+
+]
+
+--
+
+.pull-right[
+
+- Understanding the distribution of values
+
+- Identifying outliers
+
+- Detecting patterns or trends
+
+- Proposing potential hypotheses
+
+]
+
+--
+
+<br>
+
+Data visualisation [with `{ggpplot2}`] is an incredibly important part of a good EDA workflow, but let's see how far we can go before using dataviz...
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: eda-basics Project
+<p style='color:purple;margin-top:-40px'>SLIDE 1 OF 4</p>
+
+Let's create a new project called `eda-basics`
+
+1. Click on the project menu
+
+1. Select "New Project"
+
+1. Choose "New Directory"
+
+1. Choose "New Project"
+
+1. Type the project name<sup>1</sup>: `eda-basics`
+
+1. Create the project in the `ggplot2-example-projects` folder
+
+1. Create a new script file called something like `dataframes-and-tibbles.R`
+
+.footnote[
+
+[1] - This is just a good name for the project. These notes will also explicitly note if specific filenames need to be used.
+
+]
+
+---
+class: bigger-slide
+# data.frames (I)
+
+The `data.frame` is R's general purpose rectangular data store, it's therefore the data structure required to build `{ggplot2}` charts.
+
+The `{datasets}` package has a number of built-in `data.frames`, for instance:
+
+```{r}
+head(quakes)
+```
+
+The `class()` function is the way to determine what type of *thing*/*object* you're working with:
+
+```{r}
+class(quakes)
+```
+
+---
+class: bigger-slide
+# data.frames (II)
+
+Because they're rectangular, `data.frames` have rows and columns which we can extract separately.
+
+We can print the dimensions of a `data.frame` with `dim()`
+
+```{r}
+dim(quakes)
+```
+
+In Base R there are two ways to extract columns:
+
+.pull-left[
+
+- The **$** operator allows us to extract columns via their name, with autocompletion:
+
+```{r, eval=FALSE}
+quakes$mag
+```
+
+]
+
+.pull-right[
+
+- The more flexible **&#91;** operator allows us to extract both rows and columns, including by their index
+
+```{r,eval=FALSE}
+quakes[, "mag"]
+```
+
+```{r,eval=FALSE}
+quakes[, 1]
+```
+
+
+]
+
+---
+class: bigger-slide
+# data.frame is dead, long live tibble... (I)
+
+The `tidyverse` introduces an augmented `data.frame`, called a `tibble`. 
+
+Let's demonstrate the differences after loading the `tidyverse`.
+
+```{r echo=TRUE, message=FALSE, warning=FALSE}
+library("tidyverse")
+```
+
+The first thing we notice about a `tibble` is that it prints differently to the console:
+
+.pull-left[
+
+```{r}
+quakes
+```
+
+
+]
+
+.pull-right[
+
+```{r}
+starwars
+```
+
+
+]
+
+---
+class: bigger-slide
+# data.frame is dead, long live tibble... (II)
+
+In this course we're not going to use the `$` or `[` operators for extracting columns from a `data.frame` or `tibble`.
+
+The `{dplyr}` provides the extremely flexible `select()` function:
+
+.pull-left[
+
+```{r}
+select(quakes, mag)
+```
+
+
+]
+
+.pull-right[
+```{r}
+select(starwars, name)
+```
+]
+
+---
+class: bigger-slide
+# data.frame is dead, long live tibble... (III)
+
+The `select()` function returns a `data.frame` or `tibble`, but sometimes *we need a vector*.
+
+A vector is a one-dimensional atomic object... we usually come across them via the `c()` function:
+
+```{r}
+c(1, "2", 3)
+```
+
+If we want to extract a column from a `tibble` as a vector, we need to use `pull()`:
+
+```{r}
+pull(starwars, name)
+```
+
+

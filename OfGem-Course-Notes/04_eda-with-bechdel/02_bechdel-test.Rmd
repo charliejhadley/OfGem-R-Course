@@ -1,0 +1,370 @@
+---
+title: "Exploratory Data Analysis (EDA) with ggplot2"
+subtitle: "Introducing the bechdel dataset"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+```
+
+# fivethirtyeight: bechdel (I)
+
+.pull-left[
+
+[FiveThirtyEight.com](https://fivethirtyeight.com) does really good data journalism.
+
+They use R for most of their data analysis and make their code/cleaned datasets available through an R package - `{fivethirtyeight}`.
+
+We're going to look at the dataset from this article: [The Dollar-And-Cents Case Against Hollywood’s Exclusion of Women](https://fivethirtyeight.com/features/the-dollar-and-cents-case-against-hollywoods-exclusion-of-women/)
+
+
+]
+
+.pull-right[
+
+<caption>Alison Bechdel's 'The Rule' strip; Dykes to Watch Out For, 1985</caption>
+<center><a href="https://www.npr.org/templates/story/story.php?storyId=94202522"><img src="https://media.npr.org/programs/atc/features/2008/sep/bechdel/rule_540-4b147460dfbfb89a5e4f5aad992bf3be3358e7cc-s1400.jpg" width="300px"/></a>
+</center>
+
+]
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: Set-up our analysis
+<p style='color:purple;margin-top:-40px'>You should be in the <strong>eda-basics</strong> project</p>
+
+We're going to do some EDA on the `bechdel` dataset in the R package, let's set-up an script file to get started with.
+
+1. Install the `{fivethirtyeight}` package.
+
+1. Create a new script file called something like `bechdel-eda.R`
+
+1. Load the following packages at the top of your script:
+
+```{r, eval=FALSE,include=TRUE}
+library("fivethirtyeight")
+library("tidyverse")
+```
+
+---
+
+# How many films passed the Bechdel test? (I)
+
+The `{dplyr}` package contains a host of **verbs** for wrangling and exploring data.
+
+> We say **verb** when really we mean **a function from the tidyverse that does X** 
+
+There's a specific verb we can use for our task, **count()**.
+
+---
+
+# count documentation
+
+If we consult the documentation for an explanation of `count()`, we're introduced to this beast:
+
+> %>%
+
+```{r, eval=FALSE}
+starwars %>%
+ count(species, homeworld, sort = TRUE)
+```
+
+The code we will use to split the `start.location` column also uses `%>%`
+
+```{r, eval=FALSE}
+bechdel %>%
+  count(binary)
+```
+
+Let's address what `%>%` does...
+
+---
+
+background-color: #def3f7
+
+### `r emo::ji("memo")` Task: Create a pipe-explanation.R script:
+
+I recommend that you create a new script file to write notes about using the pipe operator.
+
+---
+
+# Little Bunny Foo Foo
+
+To introduce pipes, we're going to borrow an example from [Hadley Wickham](https://twitter.com/AmeliaMN/status/748193609401327616):
+
+*How can we convert this poem into code?*
+
+> Little bunny Foo Foo
+
+> Went hopping through the forest
+
+> Scooping up the field mice
+
+> And bopping them on the head
+
+---
+
+# Coding up little bunny foo foo
+
+> Little bunny Foo Foo </br>
+> Went hopping through the forest </br>
+> Scooping up the field mice </br>
+> And bopping them on the head </br>
+
+Let's create an instance of a bunny called `foo_foo`
+
+```{r, eval=FALSE}
+foo_foo <- little_bunny()
+```
+
+Now let's write the poem out as code:
+
+```{r, eval=FALSE}
+bop_on(
+  scoop_up(
+    hop_through(foo_foo, forest),
+    field_mouse
+  ),
+  head
+)
+```
+
+---
+
+# Understanding our code
+
+In order to understand what our code does, we need to parse it:
+
+- Find the deepest expression (the first thing that happens)
+
+- Work backwards (or up) the code
+
+```{r, eval=FALSE}
+bop_on(
+  scoop_up(
+   hop_through(foo_foo, forest),
+    field_mouse
+  ),
+  head
+)
+```
+
+This is exactly counter to the order of operations in the original poem.
+
+---
+
+# Piping little bunny foo foo
+
+Let's instantiate a bunny called `foo_foo`
+
+```{r, eval=FALSE}
+foo_foo <- little_bunny()
+```
+
+Now write the same code as before but using pipes:
+
+```{r, eval=FALSE}
+foo_foo %>%
+  hop_through(forest) %>%
+  scoop_up(field_mouse) %>%
+  bop_on(head)
+```
+
+The order we read operations is exactly the same as the order in which the operations happen!
+
+---
+
+# Comparing the two
+
+Independent of pipes, we create ourselves a little bunny:
+
+```{r, eval=FALSE}
+foo_foo <- little_bunny()
+```
+
+Now comparing the two code samples, the one with pipes is easier to parse by eye.
+
+.pull-left[
+```{r, eval=FALSE}
+bop_on(
+  scoop_up(
+    hop_through(foo_foo, forest),
+    field_mouse
+  ),
+  head
+)
+```
+]
+
+.pull-right[
+```{r, eval=FALSE}
+foo_foo %>%
+  hop_through(forest) %>%
+  scoop_up(field_mouse) %>%
+  bop_on(head)
+```
+]
+
+Admitedly, this doesn't explain what `%>%` actually does!
+
+---
+
+# Simpler %>% example
+
+The pipe operator takes the left-hand side of your expression and inserts it into the first argument of the right-hand side of the expression:
+
+```{r, eval = FALSE}
+"cats" %>% rep(4)
+```
+
+--
+
+There's nothing special about `rep`, it's `%>%` which is doing the work.
+
+`%>%` is an example of what's called **syntactic sugar** it makes code easier to write/read.
+
+--
+
+---
+
+# Pushing the pipe further
+
+In some cases you don't want the left-hand side in the first argument, you can explicitly shove it somewhere else by using a period `.`
+
+```{r, eval = FALSE}
+"cats" %>% paste(., "are great", "but one can have too many", .)
+```
+
+---
+
+# Where does `%>%` come from?
+
+`magrittr` is the package that gives us `%>%`, it was first introduced in 2014 and since then has become ridiculously popular.
+
+The pipe is now an intrinsic part of the `tidyverse` and made available to us when we load it.
+
+If you want to use %>% in your own packages, then consider using the [usethis package](https://github.com/r-lib)
+
+```{r, eval=FALSE}
+usethis::use_pipe()
+```
+
+
+---
+
+# Advice on using `%>%`
+
+The pipe isn't a hammer to be used without exception, some code is both harder to write and read with pipes.
+
+Try to break pipe chains into blocks of similar operatios to make your code easier to understand at a glance:
+
+```{r, eval=FALSE}
+raw_data <- read_csv("data-raw/the-file.csv")
+
+clean_data <- raw_data %>%
+  clean() %>%
+  clean_it() %>%
+  cleaning() %>%
+  cleaned()
+
+clean_data <- clean_data %>%
+  normalise() %>%
+  normaler() %>%
+  norm_it()
+```
+
+---
+
+# What if I hate `%>%`?
+
+It's perfectly acceptable to hate `%>%`. 
+
+That's fine. 
+
+It's just sugar to sweeten the already lovely R.
+
+<br>
+<br>
+
+However, you need a basic understanding of it to read most documentation pages in the `tidyverse` (and beyond).
+
+---
+
+## How many films passed the Bechdel test? (II)
+
+The `count()` function is really powerful, we can do hierarchical grouping of all data types:
+
+```{r}
+bechdel %>%
+  count(year, binary) %>%
+  head()
+```
+
+---
+
+# Is there any missing data? (I)
+
+The `filter()` function allows us to query a dataset:
+
+```{r, eval=FALSE}
+bechdel %>%
+  filter(year > 2000)
+```
+
+We use `==` for equivalence tests:
+
+```{r, eval=FALSE}
+bechdel %>%
+  filter(test == "men")
+```
+
+We can negate conditions in two different ways:
+
+.pull-left[
+```{r, eval=FALSE}
+bechdel %>%
+  filter(test != "men")
+```
+
+]
+
+.pull-right[
+```{r, eval=FALSE}
+bechdel %>%
+  filter(!test == "men")
+```
+]
+
+---
+
+# Is there any missing data? (II)
+
+We can't use an equivalence test to filter for `NA` values, instead we need to use `is.na()`:
+
+```{r,eval=FALSE}
+bechdel %>%
+  filter(is.na(domgross_2013))
+```
+
+The `complete.cases()` function returns only those rows containing zero `NA` values:
+
+```{r, eval=FALSE}
+bechdel %>%
+  filter(complete.cases(.))
+```
+
+Let's move on to exploring the data with `{ggplot2}`.

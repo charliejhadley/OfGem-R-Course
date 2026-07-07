@@ -1,0 +1,202 @@
+---
+title: "ggplot2 Extensions"
+subtitle: "Select official extensions"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+# Selected official extensions
+
+We'll quickly cover some of the official `{ggplot2}` extension packages that help demonstrate what can be done with `{ggplot2}`.
+
+---
+
+## GIFs for telling stories (I)
+
+.pull-left[
+For several months in 2019 the dataviz/data science community was awash with racing bar charts.
+
+They were excellent story telling devices allowing readers to understand how complex data changed over time.
+
+]
+
+.pull-right[
+<blockquote class="twitter-tweet"><p lang="en" dir="ltr">New project:<br> <br>A “Bar Chart Race” animation showing the changing ranks of the 10 biggest cities in the world since 1500.<br><br>Fascinating to watch giant cities vanish after falling in conquests, and amazing that three UK cities were in the top 8 in the late 1800s. <a href="https://t.co/KglMZbYobr">pic.twitter.com/KglMZbYobr</a></p>&mdash; John Burn-Murdoch (@jburnmurdoch) <a href="https://twitter.com/jburnmurdoch/status/1107552367795412992?ref_src=twsrc%5Etfw">March 18, 2019</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+]
+
+---
+
+## GIFs for telling stories (II)
+
+.pull-left[
+Several years before in 2016 another dataviz GIF went viral.
+
+It's an extremely striking presentation of how global temperatures are spiralling higher - and that we need to act now on Climate Change.
+]
+
+.pull-right[
+<blockquote class="twitter-tweet"><p lang="en" dir="ltr">Spiralling global temperatures (1850-2018) <a href="https://t.co/e97ArL7FQS">pic.twitter.com/e97ArL7FQS</a></p>&mdash; Ed Hawkins (@ed_hawkins) <a href="https://twitter.com/ed_hawkins/status/1126412870554673154?ref_src=twsrc%5Etfw">May 9, 2019</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+]
+
+---
+
+## GIFs with {gganimate} (I)
+
+.pull-left[
+<center><b>2016 - 2019</b></center>
+
+[David Robinson](https://twitter.com/drob) maintained a GitHb-hosted package that allowed a range of `{ggplot2}` charts to be animated.
+
+It was not in wide circulation.
+]
+
+.pull-right[
+<center><b>2019 onwards</b></center>
+
+[Thomas Lin Pedersen](https://twitter.com/thomasp85) completely overhauled the `{gganimate}` package and it finally arrived on CRAN.
+
+Thomas' incredible useR! 2018 talk introduces the new consistent grammar of animation now available in the package.
+
+<iframe width="100%" src="https://www.youtube.com/embed/21ZWDrTukEs" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+]
+
+.footnote[
+Here's a [blogpost](https://www.data-imaginist.com/2019/gganimate-has-transitioned-to-a-state-of-release/) if you don't want to watch a video.
+]
+
+---
+
+## GIFs with {gganimate} (II)
+
+.pull-left[
+I highly recommend looking through examples of {gganimate} GIFs on Twitter.
+]
+
+.pull-right[
+<blockquote class="twitter-tweet"><p lang="en" dir="ltr">My new tutorial on <a href="https://twitter.com/flowingdata?ref_src=twsrc%5Etfw">@flowingdata</a>: How to make walking histograms in <a href="https://twitter.com/hashtag/Rstats?src=hash&amp;ref_src=twsrc%5Etfw">#Rstats</a>, with <a href="https://twitter.com/hashtag/ggplot2?src=hash&amp;ref_src=twsrc%5Etfw">#ggplot2</a> and <a href="https://twitter.com/thomasp85?ref_src=twsrc%5Etfw">@thomasp85</a>&#39;s great gganimate package <a href="https://t.co/DC7OnxyzCc">https://t.co/DC7OnxyzCc</a> <a href="https://t.co/yuXiOitCBq">pic.twitter.com/yuXiOitCBq</a></p>&mdash; Maarten Lambrechts (@maartenzam) <a href="https://twitter.com/maartenzam/status/1260660979660140544?ref_src=twsrc%5Etfw">May 13, 2020</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+]
+
+---
+
+### ggraph for graph / networks (I)
+
+```{r include=FALSE}
+library("tidyverse")
+library("tidygraph")
+library("ggraph")
+
+example_nodes <- tribble(
+  ~id, ~name, ~contractor,
+  1, "Jo", T,
+  2, "Charlie", FALSE,
+  3, "Jude", TRUE,
+  4, "Leslie", F
+)
+
+example_edges <- tribble(
+  ~from, ~to, ~type,
+  1, 2, "friend",
+  2, 1, "acquaintance",
+  3, 4, "friend",
+  3, 4, "colleague",
+  4, 1, "boss",
+  2, 4, "enemy",
+  2, 3, "friend"
+)
+
+employee_survey_graph <- tbl_graph(nodes = example_nodes,
+                                   edges = example_edges)
+```
+
+
+The `{tidygraph}` package allows us to create tidy graph objects:
+
+```{r}
+employee_survey_graph
+```
+
+---
+
+### ggraph for graph / networks (II)
+
+The `{ggraph}` package provides a [full grammar of graphics for graph](https://ggraph.data-imaginist.com/):
+
+```{r echo=FALSE, fig.dim=c(5.5,3.5), message=FALSE, warning=FALSE, dpi=150}
+
+# Node labels
+employee_survey_graph %>%
+  ggraph() +
+  geom_edge_fan(aes(label = type),
+                angle_calc = "along",
+                arrow = arrow(
+                  angle = 10, length = unit(0.15, "inches"),
+                  ends = "last", type = "closed"
+                ),
+                label_dodge = unit(
+                  2,
+                  "mm"
+                ),
+                end_cap = rectangle(1.5, 1),
+                start_cap = rectangle(1.5, 1)
+  ) +
+  geom_node_label(aes(label = name,
+                      fill = contractor),
+                  label.padding = unit(1, "mm")) +
+  theme_graph() +
+  scale_fill_manual(
+    labels = c("Contractor", "Empployee"),
+    breaks = c(TRUE, FALSE),
+    values = c("#a6c7fc", "#e8bc86"),
+    name = "Node Type"
+  )
+
+```
+
+
+---
+
+## {ggrepel}
+
+```{r plot-ggrepel, fig.show='hide'}
+library("ggrepel")
+
+mtcars %>% 
+  ggplot(aes(wt, mpg, label = rownames(mtcars), 
+             colour = factor(cyl))) +
+  geom_point() +
+  geom_label_repel(aes(fill = factor(cyl)), 
+                   colour="white", segment.colour = "black")
+
+```
+
+.pull-left[
+
+{ggrepel} massively simplifies the labelling of geoms with clever overlap dodging.
+
+However, as of late 2020 your best bet for labelling `{sf}` objects is to use `ggplot2::geom_sf_label()`
+
+]
+
+.pull-right[
+```{r, echo=FALSE, ref.label='plot-ggrepel', dpi=150, fig.dim=c(6, 6)}
+```
+
+]
+
+
+
+
+

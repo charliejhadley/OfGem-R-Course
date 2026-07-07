@@ -1,0 +1,96 @@
+---
+title: "Where can you deploy Shiny apps?"
+subtitle: "Networks and Graphs"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+# Do it yourself or let RStudio do it
+
+There are two choices for hosting Shiny apps:
+
+- Use [shinyapps.io](www.shinyapps.io), which requires you to register for an account and then apps can be deployed directly from RStudio. <br> <br>
+[shinyapps.io](shinyapps.io) is what we call a "fully-hosted solution"
+
+- Roll your own Shiny server. There are many options for how to do this.
+
+---
+
+## Publishing to shinyapps.io
+
+Publishing your Shiny app to shinyapps.io is incredibly simple if you're using RStudio, simply click on the publish button.
+
+<center><img src="images/shiny_publish_button.png" width = "33%" alt = Beamer/></center>
+
+---
+
+## Register for shinyapps.io account
+
+Let's register for a free account so we can see how publishing works, and look at what the limits of the free account are afterwards.
+
+1. Install the `rsconnect` package on your machine.
+
+1. Register on shinyapps.io
+
+1. Follow the instructions to copy your secret from shinyapps.io into RStudio
+
+You're now setup!
+
+---
+
+## shinyapps.io: 5 applications
+
+Free accounts entitle you to 5 active applications.
+
+>- Active applications are those that can be "viewed" by others
+>- Archived applications are unaccessible to viewers
+>- Deleted applications are deleted
+
+---
+
+## shinyapps.io: 25 active hours
+
+All accounts have a limited number of "active hours" - this is the time during which an app is running.
+
+>- When a shiny app is first loaded a timer starts counting down the "active hours"
+>- Multiple users can connect to the same "instance" of a shiny app and do not consume additional active hours.
+>- Heavy loads will spawn new instances that will consume n * active hours
+
+---
+
+## shinyapps.io: 25 active hours
+
+>- There is a disconnection timeout [default: 15 minutes] after which a browser is disconnected from the shinyapps.io server. 
+>- There is an idle timeout [default: 15 minutes] after an application is closed, designed to keep your app available for the next user.
+
+<div class="incremental">
+<center><img src="images/disconnected_shinyapps-io.png" width = "100%" alt = Beamer/></center>
+</div>
+
+---
+
+## Rolling your own
+
+RStudio are the developers of Shiny, and commercialise it in a few different ways.
+
+- A free version of Shiny Server is available, which is called [**Shiny Server Open Source**](https://www.rstudio.com/products/shiny/download-server/).
+
+- A paid version of Shiny Server is available, which is called [**Shiny Server Pro**](https://www.rstudio.com/products/shiny-server-pro/). This server applications comes wth additional features, note that you **pay per number of concurrent users**
+
+- A fully open source version of Shiny Server with baked in tools for user management is available through [Shiny Proxy](https://www.shinyproxy.io/). You are **not** charged more for more users.
+
+---
+
+## Shiny Server installation tutorial
+
+Dean Attali had created an excellent tutorial for [installing Shiny Server Open Source on DigitalOcean](https://deanattali.com/2015/05/09/setup-rstudio-shiny-server-digital-ocean/) that I thoroughly recommend.
+
+

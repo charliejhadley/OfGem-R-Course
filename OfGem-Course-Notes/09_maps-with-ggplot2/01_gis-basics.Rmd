@@ -1,0 +1,260 @@
+---
+title: "Making maps with {ggplot2}"
+subtitle: "GIS Basics"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(fig.width=10, fig.height=6, fig.path='Figs/', warning=FALSE, message=FALSE)
+library("htmltools")
+library("sf")
+library("stars")
+library("mapview")
+library("leaflet")
+library("leaflet.extras")
+library("readxl")
+library("janitor")
+library("tidyverse")
+library("rnaturalearthdata")
+```
+
+# GIS is complicated
+
+GIS is the fancy name for working with geographic data and maps.
+
+Working with maps is complicated because they attempt to simplify a complex world:
+
+- Maps project the Earth's 3D (roughly) spherical surface onto a 2D surface.
+
+  - This is why [all maps are wrong](https://www.vox.com/world/2016/12/2/13817712/map-projection-mercator-globe).
+  
+- Maps can't simultaneously contain terrain, ecological, geopolitical and traffic data.
+
+  - This is why [Google Maps](https://www.google.com/maps) (and its competitors) offers a choice between satellite, terrain and "human" map types.
+  
+- Maps cannot accurately or fairly communicate territorial or other geopolitical naming disputes.
+
+  - This is why making maps is a political act.
+  
+---
+
+## GIS in R is split neatly between two packages
+
+```{r, echo=FALSE}
+journeys_to_sf <- function(journeys_data,
+                           start_long = start.long,
+                           start_lat = start.lat,
+                           end_long = end.long,
+                           end_lat = end.lat) {
+  quo_start_long <- enquo(start_long)
+  quo_start_lat <- enquo(start_lat)
+  quo_end_long <- enquo(end_long)
+  quo_end_lat <- enquo(end_lat)
+
+  journeys_data %>%
+    select(
+      !! quo_start_long,
+      !! quo_start_lat,
+      !! quo_end_long,
+      !! quo_end_lat
+    ) %>%
+    transpose() %>%
+    map(~ matrix(flatten_dbl(.), nrow = 2, byrow = TRUE)) %>%
+    map(st_linestring) %>%
+    st_sfc(crs = 4326) %>%
+    st_sf(geometry = .) %>%
+    bind_cols(journeys_data) %>%
+    select(everything(), geometry)
+}
+
+air_routes_seat_kms <- read_excel("data/air-routes.xlsx",
+                                    sheet = "seat-kilometers") %>%
+  clean_names()
+
+air_routes_seat_kms <- air_routes_seat_kms %>%
+  mutate(across(contains("long"), ~as.numeric(str_trim(.x))))
+
+sf_lines_air_routes_seat_kms <- air_routes_seat_kms %>%
+  filter(rank <= 5) %>%
+  journeys_to_sf(airport_1_long,
+                 airport_1_lat,
+                 airport_2_long,
+                 airport_2_lat) %>%
+  st_segmentize(units::set_units(400, km)) %>%
+  st_wrap_dateline(options = c("WRAPDATELINE=YES", "DATELINEOFFSET=180"))
+
+
+part_1 <- air_routes_seat_kms %>%
+  filter(rank <= 5) %>%
+  select(starts_with("airport_1")) %>%
+  rename_with(~str_remove(.x, "airport_1_"))
+
+part_2 <- air_routes_seat_kms %>%
+  filter(rank <= 5) %>%
+  select(starts_with("airport_2")) %>%
+  rename_with(~str_remove(.x, "airport_2_"))
+
+sf_points_air_routes_seat_kms <- part_1 %>%
+  bind_rows(part_2) %>%
+  unique() %>%
+  st_as_sf(coords = c("long", "lat"), crs = 4326)
+
+tag.map.title <- tags$style(HTML("
+  .leaflet-control.map-title { 
+    transform: translate(-50%,20%);
+    position: fixed !important;
+    left: 50%;
+    text-align: center;
+    padding-left: 10px; 
+    padding-right: 10px; 
+    background: rgba(255,255,255,0.75);
+    font-weight: bold;
+    font-size: 28px;
+  }
+"))
+
+title <- tags$div(
+  tag.map.title, HTML("Top 5 busiest passenger routes in 2015<br>(by total seat kilometres)")
+) 
+
+countries_sf <- countries110 %>%
+  st_as_sf()
+```
+
+
+.pull-left[
+
+Most maps you'll build will use `{sf}` which stands for simple features.
+
+```{r, out.width="100%", out.height='200px', echo=FALSE}
+leaflet() %>%
+  # addProviderTiles(providers$Esri.WorldStreetMap) %>%
+  addPolygons(data = countries_sf %>%
+                filter(!name == "Antarctica"),
+              fillOpacity = 1,
+              fillColor = "tan",
+              weight = 1,
+              color = "black") %>%
+  addPolylines(data = sf_lines_air_routes_seat_kms,
+               weight = 2,
+               color = "black") %>%
+  addCircleMarkers(data = sf_points_air_routes_seat_kms,
+                   fillColor = "black",
+                   stroke = FALSE,
+                   fillOpacity = 1,
+                   radius = 5,
+                   popup = ~airport) %>%
+  # addControl(title, position = "topleft", className="map-title") %>%
+  setMapWidgetStyle(list(background= "lightblue"))
+```
+
+The map above is a great example of a 3 different `{sf}` data types:
+
+- LINESTRING for the flight routes
+
+- POINT for the airport location
+
+- POLYGON for the country borders
+
+]
+
+--
+
+.pull-right[
+
+`{sf}` cannot handle rasterised datasets, eg:
+
+- air pollution data
+- meteorological data
+- satellite scan data
+
+```{r, echo=FALSE, out.width="100%", out.height="250px"}
+satellite_image <- system.file("tif/L7_ETMs.tif", package = "stars")
+satellite_image %>%
+  read_stars() %>%
+  mapview()
+```
+
+The `{stars}` package is responsible for working with raster data
+]
+
+---
+
+## ... since 2017, at least
+
+The `{sf}` package arrived in 2016 and completely replaces the now outdated `{sp}` package.
+
+The `{raster}` package arrived in 2017 and completely replaced the less flexible `{raster}` package.
+
+<hr>
+
+You might come across blogposts etc that refer to these old packages. I highly recommend that you attempt to replace code using `{raster}` or `{sp}` with `{stars}` and `{sf}`, respectively.
+
+--
+
+<br>
+
+> Okay, but... why?
+
+> - `{sf}` and `{stars}` slot neatly into a tidyverse workflow
+
+> - both packages can visualised directly with `{ggplot2}`
+
+---
+
+## {mapview} is a necessity for GIS data
+
+
+
+.pull-left[
+
+It's crucial to visualise GIS data **before** starting any analysis.
+
+`{mapview}` makes that very easy by being able to visualise any dataset from the following:`{raster}`, `{sf}`, `{sp}`, and `{stars}`.
+
+<blockquote class="twitter-tweet"><p lang="en" dir="ltr">{mapview}. Because you need a map NOW. <a href="https://t.co/34vz6LgI6G">https://t.co/34vz6LgI6G</a></p>&mdash; Charlie 🧑‍🎤 (@charliejhadley) <a href="https://twitter.com/charliejhadley/status/1294597569105068032?ref_src=twsrc%5Etfw">August 15, 2020</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+
+
+]
+
+.pull-right[
+
+
+```{r plot-mapview-albersusa, eval=FALSE}
+library("mapview")
+library("albersusa")
+usa_sf() %>% 
+  mapview()
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.width='100%'}
+library("mapview")
+library("albersusa")
+usa_sf() %>% 
+  mapview()
+```
+
+]
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,432 @@
+---
+title: "ggplot2 Technical Details"
+subtitle: "Scales"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("gapminder")
+library("gghighlight")
+```
+
+# Scales decide what to do with aes()
+
+It's true that `aes()` is the workhorse of `{ggplot2}` charts - we use the function to setup our mappings between the data.
+
+But. It's the scales that dictate how the chart displays each aesthetic.
+
+---
+
+## Scales control chart colours
+
+If you want to change the colours in a chart 9/10 times you'll need to find an appropriate `scale_*()` function<sup>1</sup>.
+
+Let's go through some specific examples of setting chart colours:
+
+- Highlighting specific elements of a chart
+
+- Manually setting colours in a bar chart
+
+- Setting colours within a `data.frame` column
+
+- Picking a colour scheme from [colorbrewer2.org](https://colorbrewer2.org)
+
+- Using viridis colour scales
+
+- {ggthemes} and {tvthemes}
+
+.footnote[
+[1] The rest of the time you'll need to change part of the chart **theme**.
+]
+
+---
+
+# `r emo::ji("memo")` Task: Create a new project
+
+Let's create a new project to explicitly cover colour scales
+
+1. Create a new project called `colour-scales`
+
+1. Create a new script file called something like `gghighlight.R`
+
+1. Load the following packages at the top of your script:
+
+```{r, eval=FALSE,include=TRUE}
+library("gghighlight")
+library("tidyverse")
+```
+
+---
+
+## gghighlight (I)
+
+The `gss_cat` dataset is a great example of a dataset where it might be useful to highlight specific categories in different sections of a long report.
+
+Let's use `count()` to compare marital statuses across political party preferences:
+
+```{r}
+party_marital_status <- gss_cat %>% 
+  count(marital, partyid)
+```
+
+.pull-left[
+```{r plot-unlighted-marriages, fig.show='hide'}
+gg_gss_cat <- party_marital_status %>% 
+  ggplot(aes(x = n,
+             y = partyid,
+             fill = marital)) +
+  geom_col() +
+  theme_gray(base_size = 18)
+gg_gss_cat
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='300px', ref.label="plot-unlighted-marriages", dpi=150}
+```
+]
+
+---
+
+## gghighlight (II)
+
+We can use `gghighlight()` to focus the reader's attention on specific features of the chart:
+
+```{r plot-highlighted-marriage-and-divorced, fig.show='hide'}
+gg_gss_cat +
+  gghighlight(marital %in% c("Married", "Divorced"))
+```
+
+.pull-left[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='350px', ref.label="plot-highlighted-marriage-and-divorced", dpi=150}
+```
+]
+
+.pull-right[
+Are there further examples of `{gghighlight}` you'd like to see?
+]
+
+---
+
+## `r emo::ji("warning")` Where should we be?
+<p style='color:purple;margin-top:-40px'>You should be in the <strong>colour-scales</strong> project</p>
+
+1. Create a new script called `manual-colours.R`
+
+---
+
+## scale_colour_manual() (I)
+
+We've seen this previously, but let's explicitly recover it again.
+
+.pull-left[
+```{r plot-manual-gss-colours, fig.show='hide'}
+party_marital_status %>% 
+  ggplot(aes(x = n,
+             y = partyid,
+             fill = marital)) +
+  geom_col() +
+  scale_fill_manual(values = c("Married" = "gold", 
+                               "No answer" = "blue", 
+                               "Never married" = "red", 
+                               "Separated" = "purple", 
+                               "Divorced" = "grey", 
+                               "Widowed" = "orange"))
+```
+]
+
+---
+
+## scale_colour_manual() (II)
+
+Please note these were randomly allocated colours. Good colour schemes take effort, and it's usually worthwhile using a theme someone else has put thought into!
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='450px', ref.label="plot-manual-gss-colours", dpi=150}
+```
+
+---
+
+## This doesn't feel very {ggplot2} like...
+
+In the introduction to this course I explained that when building a `{ggplot2}` we should ensure the `data` contains all necessary info to build the chart.
+
+So it doesn't feel very natural to supply a vector of colours to `scale_*_manual()`.
+
+We should be able to insert our colours into the `data.frame` as a new column!
+
+---
+
+## Joining data with colour schemes (I)
+
+`{dplyr}` contains multiple `*_join()` functions for combining datasets.
+
+The [`{tidyexplain}`](https://github.com/gadenbuie/tidyexplain) package contains animated GIF that visually explain how joins work:
+
+<center>
+<img src='https://github.com/gadenbuie/tidyexplain/raw/master/images/left-join.gif' height='400px'/>
+</center>
+
+---
+
+## Joining data with colour schemes (II)
+
+Now let's join our custom colour scheme<sup>1</sup> with the `party_marital_status` dataset.
+
+```{r message=FALSE, warning=FALSE}
+marital_colours <- tribble(
+  ~marital, ~colour,
+  "Married" , "#d6da7d", 
+  "No answer" , "#9f2108", 
+  "Never married" , "#faa38c", 
+  "Separated" , "#693a30", 
+  "Divorced" , "#f35c79", 
+  "Widowed" , "#fe8f06")
+
+party_marital_status <- party_marital_status %>% 
+  left_join(marital_colours)
+```
+
+.footnote[
+[1] I chose to use the awesome [Colorgorical](http://vrl.cs.brown.edu/color) tool to create this colour scheme.
+]
+
+---
+
+## Joining data with colour schemes (III)
+
+Even though our column contains hex colour codes we're still faced with `{ggplot2}`'s default colour scale.
+
+.pull-left[
+```{r plot-marital-colours-not-working, fig.show='hide'}
+party_marital_status %>% 
+  ggplot(aes(x = n,
+             y = partyid,
+             fill = colour)) +
+  geom_col()
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='450px', ref.label="plot-marital-colours-not-working", dpi=150}
+```
+]
+
+---
+
+## Joining data with colour schemes (IV)
+
+We need to use
+
+```{r plot-marital-fill-identity, fig.show='hide'}
+party_marital_status %>% 
+  ggplot(aes(x = n,
+             y = partyid,
+             fill = colour)) +
+  geom_col() +
+  scale_fill_identity(guide = "legend")
+```
+
+.pull-left[
+Note that all `scale_*_identity*()` functions have guides turned off by default.
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='300px', ref.label="plot-marital-fill-identity", dpi=150}
+```
+]
+
+---
+
+## `r emo::ji("warning")` Where should we be?
+<p style='color:purple;margin-top:-40px'>You should be in the <strong>colour-scales</strong> project</p>
+
+1. Create a new script called `color-brewer-scales.R`
+
+---
+
+## Color Brewer 2 colour schemes
+
+The [colorbrewer2.org](https://colorbrewer2.org) project was created to provide a range of colours schemes for cartography.
+
+There are colour schemes for the following data types:
+
+- Sequential variables
+
+- Diverging variables
+
+- Qualitative variables
+
+<hr>
+
+I highly recommend using the tool for charts requiring color blind safe **qualitative** and **diverging** colour scales.
+
+However, if you need a **sequentia** scake I'd recommend using a viridis colour scale (covered at the end of this section).
+
+---
+
+## Qualitative Colorbrewer2 scales
+
+All we need is `scale_colour_brewer(palette = "name")`.
+
+.pull-left[
+```{r plot-dark2, fig.show='hide'}
+gg_mpg <- mpg %>% 
+  ggplot(aes(x = cyl,
+             y = cty,
+             colour = class)) +
+  geom_point(size = 10)
+gg_mpg +
+  scale_colour_brewer(
+    palette = "Dark2"
+    )
+```
+
+```{r plot-set3, fig.show='hide'}
+gg_mpg +
+  scale_colour_brewer(
+    palette = "Set3"
+    )
+```
+
+
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='200px', ref.label="plot-dark2", dpi=150}
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='200px', ref.label="plot-set3", dpi=150}
+```
+]
+
+---
+
+## Diverging Color Brewer Scales
+
+The original divergining color brewer palettes contain a maximum of 11 colours which isn't useful for visualising continuous variables.
+
+The `scale_fill_distiller()` smoothly interpolates across the specified palette:
+
+.pull-left[
+```{r plot-faithful-spectral, fig.show='hide'}
+gg_faithful <- ggplot(faithfuld) +
+  geom_tile(aes(waiting, 
+                eruptions, 
+                fill = density))
+gg_faithful +
+  scale_fill_distiller(
+    palette = "Spectral"
+    )
+```
+
+```{r plot-faithful-prgn, fig.show='hide'}
+gg_faithful +
+  scale_fill_distiller(
+    palette = "PRGn"
+    )
+```
+
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='200px', ref.label="plot-faithful-spectral"}
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='200px', ref.label="plot-faithful-prgn"}
+```
+]
+
+---
+
+## `r emo::ji("warning")` Where should we be?
+<p style='color:purple;margin-top:-40px'>You should be in the <strong>colour-scales</strong> project</p>
+
+1. Create a new script called `sequential-colour-schemes.R`
+
+---
+
+## Don't use Color Brewer 2 for sequantial variables
+
+The `{viridis}` package is the best choice for sequantial colour scales. The [package vignette](https://cran.r-project.org/web/packages/viridis/vignettes/intro-to-viridis.html) makes an excellent case for why we can't use Color Brewer for these scales.
+
+<center>
+<img src='images/viridis-comparison.png' height='400px'/>
+</center>
+
+---
+
+## scale\_\*\_viridis_\*()
+
+| Function | Purpose |
+| :-- | :-- |
+| `scale_*viridis_c()` | Used for continuous data |
+| `scale_*viridis_d()` | Used for discrete data |
+| `scale_*viridis_b()` | Used for binned data |
+
+.pull-left[
+```{r plot-faithful-viridis-c, fig.show='hide'}
+gg_faithful +
+  scale_fill_viridis_c()
+```
+
+```{r plot-faithful-viridis-b, fig.show='hide'}
+gg_faithful +
+  scale_fill_viridis_b()
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='200px', ref.label="plot-faithful-viridis-c"}
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='200px', ref.label="plot-faithful-viridis-b"}
+```
+]
+
+---
+
+## {paletteer}
+
+> There are many colour palettes. You just won't believe how vastly, hugely, mind-bogglingly big the family of colour palettes is.
+
+> Source: Douglas Adams
+
+The [paletteer](https://emilhvitfeldt.github.io/paletteer/) package collects together palettes from 50+ other packages and makes it easy to use the palettes in {ggplot2}:
+
+.pull-left[
+```{r plot-wesanderson-iris, fig.show='hide'}
+library("paletteer")
+iris %>% 
+  ggplot(aes(x = Sepal.Length, 
+             y = Sepal.Width, 
+             color = Species)) +
+  geom_point(size = 6) +
+  scale_color_paletteer_d(
+    "wesanderson::GrandBudapest1"
+    )
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='300px', ref.label="plot-wesanderson-iris"}
+```
+]
+
+
+
+
+
+

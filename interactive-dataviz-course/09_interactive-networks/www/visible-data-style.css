@@ -1,0 +1,12 @@
+.remark-inline-code {
+    background: #F5F5F5;
+    /* lighter */
+    /*background: #e7e8e2; /* darker */
+    color: red;
+    border-radius: 0px;
+    padding: 0px;
+}
+
+li {
+    margin-bottom: 5px;
+}

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+  <head>
+    <title>ggplot2 Technical Details</title>
+    <meta charset="utf-8" />
+    <meta name="author" content="Charlie Joey Hadley" />
+    <script src="libs/header-attrs-2.31/header-attrs.js"></script>
+    <link rel="stylesheet" href="www/default.css" type="text/css" />
+    <link rel="stylesheet" href="www/default-fonts.css" type="text/css" />
+    <link rel="stylesheet" href="www/visible-data-style.css" type="text/css" />
+  </head>
+  <body>
+    <textarea id="source">
+class: center, middle, inverse, title-slide
+
+.title[
+# ggplot2 Technical Details
+]
+.subtitle[
+## aes() and the data argument
+]
+.author[
+### Charlie Joey Hadley
+]
+
+---
+
+
+
+# aes() is the work horse of {ggplot}
+
+In all of the charts we've built we've needed the `aes()` function to place geoms into the charts.
+
+It's important to understand that `aes()` can be specified in one of two ways:
+
+| Where is aes() placed? | What it does | Name&lt;sup&gt;1&lt;/sup&gt; |
+| :-- | :-- | :-- |
+| In `ggplot()` | Sets the aesthetics for the entire {ggplot2} object | Coordinate system aes() |
+| In `geom_*()` | Sets aesthetics for a specific geom *within* in the coordinate system aes() for the {ggplot2} object | Geom-specific aes() |
+
+.footnote[
+[1] - These are not widely accepted terms for the different aesthetics but they'll work for us.
+]
+
+---
+
+## Coordinate system vs geom-specific aesthetics
+
+
+``` r
+bechdel %&gt;% 
+  filter(complete.cases(.)) %&gt;% 
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013)) +
+  geom_point() +
+  geom_label(aes(label = ifelse(budget_2013 &gt; 3e8, title, NA))) +
+  theme_gray(base_size = 25)
+```
+
+.pull-left[
+It's convenient to define `x` and `y` in the `ggplot()` function.
+
+It's good practice to define geom-specific aesthetics like `label` or `text` only within those `geom_*()` functions that need them.
+]
+
+.pull-right[
+&lt;img src="02_aes_files/figure-html/unnamed-chunk-2-1.png" alt="" height="300px" /&gt;
+]
+
+---
+
+## Why doesn't this code work?
+
+
+``` r
+ggplot(aes(x = year, y = cases, color = country),
+       table1) +
+  geom_point()
+```
+
+---
+
+## data is the first argument of ggplot()
+
+.pull-left[
+
+This code works because `data` is the first argument of `ggplot()`:
+
+
+``` r
+table1 %&gt;% 
+  ggplot(aes(x = year, 
+             y = cases, 
+             color = country)) +
+  geom_line()
+```
+
+This works because we've named the argument:
+
+
+``` r
+ggplot(aes(x = year, 
+             y = cases, 
+             color = country),
+       data = table1) +
+  geom_line()
+```
+
+]
+
+.pull-right[
+
+&lt;img src="02_aes_files/figure-html/unnamed-chunk-4-1.png" alt="" height="200px" /&gt;
+
+&lt;img src="02_aes_files/figure-html/unnamed-chunk-5-1.png" alt="" height="200px" /&gt;
+
+]
+
+---
+
+## Data can be added to specific geoms
+
+.pull-left[
+So far we've only dealt with {ggplot2} charts that visualise one dataset.
+
+It's more than likely you'll eventually want to create a chart that combined multiple datasets.
+&lt;hr&gt;
+We're going to build this timeline that visualises how continental GDP per capita growth was affected by two global financial crises.
+]
+
+.pull-right[
+&lt;img src="02_aes_files/figure-html/plot-financial-crises-1.png" alt="" width="100%" /&gt;
+]
+
+
+.footnote[
+[1] We're comparing mean GDP per capita grouped by continent which is a poor measure of how these crises affected individual countries. The data has been chosen because it's easy to work with.
+]
+
+---
+
+background-color: #def3f7
+
+# 📝 Task: Create a new project
+
+Let's create a new project to demonstrate how to combine multiple datasets into one chart.
+
+1. Create a new project called `multiple-dataset-ggplot2-charts`
+
+1. Create a new script file called something like `financial-crises.R`
+
+1. Load the following packages at the top of your script:
+
+
+``` r
+library("gapminder")
+library("tidyverse")
+```
+
+---
+
+background-color: #def3f7
+
+## 📝 Task: Calculate mean continental GDP per capita
+
+
+``` r
+continental_gdp &lt;- gapminder %&gt;% 
+  group_by(year, continent) %&gt;% 
+  summarise(mean_gdpPercap = mean(gdpPercap)) %&gt;% 
+  ungroup()
+continental_gdp
+```
+
+```
+## # A tibble: 60 × 3
+##     year continent mean_gdpPercap
+##    &lt;int&gt; &lt;fct&gt;              &lt;dbl&gt;
+##  1  1952 Africa             1253.
+##  2  1952 Americas           4079.
+##  3  1952 Asia               5195.
+##  4  1952 Europe             5661.
+##  5  1952 Oceania           10298.
+##  6  1957 Africa             1385.
+##  7  1957 Americas           4616.
+##  8  1957 Asia               5788.
+##  9  1957 Europe             6963.
+## 10  1957 Oceania           11599.
+## # ℹ 50 more rows
+```
+
+---
+
+background-color: #def3f7
+
+## 📝 Task: Copy down these financial crises
+
+There were **many** financial crises in the 20th Century. Far too many to include on our chart, so I've chosen two randomly.
+
+
+``` r
+financial_crises &lt;- tribble(
+  ~crisis, ~start, ~end,
+  "International Debt Crisis", 1981, 1989,
+  "East Asian Economic Crisis", 1997, 2001
+)
+financial_crises
+```
+
+```
+## # A tibble: 2 × 3
+##   crisis                     start   end
+##   &lt;chr&gt;                      &lt;dbl&gt; &lt;dbl&gt;
+## 1 International Debt Crisis   1981  1989
+## 2 East Asian Economic Crisis  1997  2001
+```
+
+---
+
+## Choosing the coordinate system aes()
+
+When starting to build our chart we need think carefully about which dataset we use for the coordinate system aes() because it affects **everything** in the chart.
+
+Let's compare our two datasets:
+
+.pull-left[
+
+| year|continent | mean_gdpPercap|
+|----:|:---------|--------------:|
+| 1952|Africa    |       1252.572|
+| 1952|Americas  |       4079.063|
+| 1952|Asia      |       5195.484|
+| 1952|Europe    |       5661.057|
+| 1952|Oceania   |      10298.086|
+| 1957|Africa    |       1385.236|
+
+]
+
+.pull-right[
+
+|crisis                     | start|  end|
+|:--------------------------|-----:|----:|
+|International Debt Crisis  |  1981| 1989|
+|East Asian Economic Crisis |  1997| 2001|
+]
+&lt;br&gt;
+&lt;br&gt;
+Which of these datasets make most sense as the coordinate system aes() for our chart?
+
+---
+
+## Setting up our chart
+
+
+``` r
+continental_gdp %&gt;% 
+  ggplot() +
+  geom_line(aes(x = year,
+                y = mean_gdpPercap,
+                color = continent))
+```
+
+.pull-left[
+Let's setup the basics of our chart with `ggplot()` and `geom_line()`.
+
+Because we're going to be using **multiple** datasets in our chart we now need to set our `aes()` *within each and every geom*.
+
+We'll see why as we build up the chart.
+]
+
+.pull-right[
+&lt;img src="02_aes_files/figure-html/unnamed-chunk-11-1.png" alt="" height="300px" /&gt;
+]
+
+---
+
+## Highlighting the financial crises
+
+
+
+.pull-left[
+We want to highlight our financial crises by adding shaded regions to the chart.
+
+&lt;br&gt;
+
+Which geom should we choose?
+]
+
+.pull-right[
+&lt;img src="02_aes_files/figure-html/unnamed-chunk-12-1.png" alt="" height="400px" /&gt;
+]
+
+---
+
+## Adding geom_rect() to our chart
+
+
+``` r
+continental_gdp %&gt;% 
+  ggplot() +
+  geom_line(aes(x = year,
+                y = mean_gdpPercap,
+                color = continent)) +
+  geom_rect(data = financial_crises,
+            aes(xmin = start, xmax = end,
+*                ymin = ___, ymax = ___
+               ))
+```
+
+---
+
+## Labelling the rectangles (I)
+
+We've got a fairly complicated {ggplot2} chart at this point. 
+
+Let's simplify matters by storing the intermediary chart as a variable:
+
+
+``` r
+gg_continental_gdp &lt;- continental_gdp %&gt;% 
+  ggplot() +
+  geom_line(aes(x = year,
+                y = mean_gdpPercap,
+                color = continent)) +
+  geom_rect(data = financial_crises,
+            aes(xmin = start, xmax = end,
+                ymin = -Inf, ymax = Inf
+               ),
+            alpha = 0.6)
+```
+
+---
+
+## Labelling the rectangles (II)
+
+`geom_text()` is the best option for adding labels that come from a `data.frame()`.
+
+.pull-left[
+
+``` r
+gg_continental_gdp +
+  geom_text(
+    data = financial_crises,
+    aes(x = start - 1,
+        y = 15000,
+        label = crisis)
+    )
+```
+]
+
+.pull-right[
+&lt;img src="02_aes_files/figure-html/unnamed-chunk-15-1.png" alt="" height="300px" /&gt;
+]
+
+What can we do to improve this chart?
+
+    </textarea>
+<style data-target="print-only">@media screen {.remark-slide-container{display:block;}.remark-slide-scaler{box-shadow:none;}}</style>
+<script src="https://remarkjs.com/downloads/remark-latest.min.js"></script>
+<script src="https://platform.twitter.com/widgets.js"></script>
+<script>var slideshow = remark.create({
+  "highlightStyle": "github",
+  "highlightLines": true,
+  "countIncrementalSlides": true
+});
+if (window.HTMLWidgets) slideshow.on('afterShowSlide', function (slide) {
+  window.dispatchEvent(new Event('resize'));
+});
+(function(d) {
+  var s = d.createElement("style"), r = d.querySelector(".remark-slide-scaler");
+  if (!r) return;
+  s.type = "text/css"; s.innerHTML = "@page {size: " + r.style.width + " " + r.style.height +"; }";
+  d.head.appendChild(s);
+})(document);
+
+(function(d) {
+  var el = d.getElementsByClassName("remark-slides-area");
+  if (!el) return;
+  var slide, slides = slideshow.getSlides(), els = el[0].children;
+  for (var i = 1; i < slides.length; i++) {
+    slide = slides[i];
+    if (slide.properties.continued === "true" || slide.properties.count === "false") {
+      els[i - 1].className += ' has-continuation';
+    }
+  }
+  var s = d.createElement("style");
+  s.type = "text/css"; s.innerHTML = "@media print { .has-continuation { display: none; } }";
+  d.head.appendChild(s);
+})(document);
+// delete the temporary CSS (for displaying all slides initially) when the user
+// starts to view slides
+(function() {
+  var deleted = false;
+  slideshow.on('beforeShowSlide', function(slide) {
+    if (deleted) return;
+    var sheets = document.styleSheets, node;
+    for (var i = 0; i < sheets.length; i++) {
+      node = sheets[i].ownerNode;
+      if (node.dataset["target"] !== "print-only") continue;
+      node.parentNode.removeChild(node);
+    }
+    deleted = true;
+  });
+})();
+// add `data-at-shortcutkeys` attribute to <body> to resolve conflicts with JAWS
+// screen reader (see PR #262)
+(function(d) {
+  let res = {};
+  d.querySelectorAll('.remark-help-content table tr').forEach(tr => {
+    const t = tr.querySelector('td:nth-child(2)').innerText;
+    tr.querySelectorAll('td:first-child .key').forEach(key => {
+      const k = key.innerText;
+      if (/^[a-z]$/.test(k)) res[k] = t;  // must be a single letter (key)
+    });
+  });
+  d.body.setAttribute('data-at-shortcutkeys', JSON.stringify(res));
+})(document);
+(function() {
+  "use strict"
+  // Replace <script> tags in slides area to make them executable
+  var scripts = document.querySelectorAll(
+    '.remark-slides-area .remark-slide-container script'
+  );
+  if (!scripts.length) return;
+  for (var i = 0; i < scripts.length; i++) {
+    var s = document.createElement('script');
+    var code = document.createTextNode(scripts[i].textContent);
+    s.appendChild(code);
+    var scriptAttrs = scripts[i].attributes;
+    for (var j = 0; j < scriptAttrs.length; j++) {
+      s.setAttribute(scriptAttrs[j].name, scriptAttrs[j].value);
+    }
+    scripts[i].parentElement.replaceChild(s, scripts[i]);
+  }
+})();
+(function() {
+  var links = document.getElementsByTagName('a');
+  for (var i = 0; i < links.length; i++) {
+    if (/^(https?:)?\/\//.test(links[i].getAttribute('href'))) {
+      links[i].target = '_blank';
+    }
+  }
+})();
+// adds .remark-code-has-line-highlighted class to <pre> parent elements
+// of code chunks containing highlighted lines with class .remark-code-line-highlighted
+(function(d) {
+  const hlines = d.querySelectorAll('.remark-code-line-highlighted');
+  const preParents = [];
+  const findPreParent = function(line, p = 0) {
+    if (p > 1) return null; // traverse up no further than grandparent
+    const el = line.parentElement;
+    return el.tagName === "PRE" ? el : findPreParent(el, ++p);
+  };
+
+  for (let line of hlines) {
+    let pre = findPreParent(line);
+    if (pre && !preParents.includes(pre)) preParents.push(pre);
+  }
+  preParents.forEach(p => p.classList.add("remark-code-has-line-highlighted"));
+})(document);</script>
+
+<script>
+slideshow._releaseMath = function(el) {
+  var i, text, code, codes = el.getElementsByTagName('code');
+  for (i = 0; i < codes.length;) {
+    code = codes[i];
+    if (code.parentNode.tagName !== 'PRE' && code.childElementCount === 0) {
+      text = code.textContent;
+      if (/^\\\((.|\s)+\\\)$/.test(text) || /^\\\[(.|\s)+\\\]$/.test(text) ||
+          /^\$\$(.|\s)+\$\$$/.test(text) ||
+          /^\\begin\{([^}]+)\}(.|\s)+\\end\{[^}]+\}$/.test(text)) {
+        code.outerHTML = code.innerHTML;  // remove <code></code>
+        continue;
+      }
+    }
+    i++;
+  }
+};
+slideshow._releaseMath(document);
+</script>
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+(function () {
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src  = 'https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-MML-AM_CHTML';
+  if (location.protocol !== 'file:' && /^https?:/.test(script.src))
+    script.src  = script.src.replace(/^https?:/, '');
+  document.getElementsByTagName('head')[0].appendChild(script);
+})();
+</script>
+  </body>
+</html>

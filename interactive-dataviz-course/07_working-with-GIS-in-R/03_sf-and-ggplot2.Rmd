@@ -1,0 +1,166 @@
+---
+title: "sf and ggplot2"
+author: "Martin John Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+# Where should we be?
+
+Please ensure you're in this location:
+
+```{r, echo=TRUE,eval=FALSE}
+/example-data-projects/choropleth-from-esri-shapefiles
+```
+
+Please make sure you've opened this project by double-clicking on the .Rproj file in this directory.
+
+You should already have the following code in `shapefiles-with-sf.R`:
+
+```{r, eval=FALSE}
+library("sf")
+world_shapefiles <- read_sf("data/world-shape-files")
+world_shapefiles
+```
+
+
+---
+
+# ggplot2 choropleth with sf
+
+As of Version 3.0.0, `ggplot2` now supports the visualisation of `sf` objects with `geom_sf`.
+
+The function uses the `FEATURE` type from the `geometry` column to determine what to insert into the chart:
+
+```{r, eval=FALSE}
+library("tidyverse")
+ggplot() +
+  geom_sf(data = world_shapefiles)
+```
+
+```{r, echo=FALSE}
+library("tidyverse")
+gg_basic_worldmap <- ggplot() +
+  geom_sf(data = world_shapefiles)
+
+ggsave("ggsaves/gg_basic_worldmap.png",
+         plot = gg_basic_worldmap,
+         width = 7,
+         height = 2)
+knitr::include_graphics("ggsaves/gg_basic_worldmap.png")
+```
+
+---
+
+# Data sanity check
+
+The data from Natural Earth Data is good, but it's got really frustrating column headings:
+
+```{r}
+colnames(world_shapefiles) %>%
+  head()
+```
+
+We highly recommend you standardise column names as follows:
+
+```{r}
+colnames(world_shapefiles) <-
+  make.names(tolower(colnames(world_shapefiles)))
+```
+
+
+---
+
+# gghighlight
+
+The underlying grammar of graphics of `ggplot2` makes it easy for developers to create extensions that *just work*.
+
+Let's install the `gghighlight` extension to highlight countries with a population below 1 million
+
+
+```{r, eval = FALSE}
+library("gghighlight")
+ggplot() +
+  geom_sf(data = world_shapefiles %>%
+            filter(name != "Antarctica"),
+          fill = "red") +
+  gghighlight(pop_est < 1e06)
+```
+
+```{r, echo=FALSE}
+library("gghighlight")
+gg_highlighted_worldmap <- ggplot() +
+  geom_sf(data = world_shapefiles %>%
+            filter(name != "Antarctica"),
+          fill = "red") +
+  gghighlight(pop_est < 1e06)
+
+ggsave("ggsaves/gg_highlighted_worldmap.png",
+         plot = gg_highlighted_worldmap,
+         width = 7,
+         height = 2)
+knitr::include_graphics("ggsaves/gg_highlighted_worldmap.png")
+```
+
+---
+
+# Combining sf datasets
+
+Let's show how we can visualise two `sf` datasets at once.
+
+---
+
+# What steps we need to take
+
+Navigate to the quakes project we created before:
+
+```{r, eval = FALSE}
+/example-data-projects/convert-tibbles-to-sf
+```
+
+Copy the `obtain-world-shapefiles.R` script file from `example-data-projects/choropleth-from-esri-shapefiles` and run the code.
+
+---
+
+# Combine everything
+
+```{r, eval = FALSE}
+library("tidyverse")
+library("sf")
+
+quakes_sf <- quakes %>%
+  as_tibble() %>%
+  st_as_sf(coords = c("long", "lat"), crs = 4326)
+
+ggplot() +
+  geom_sf(data = world_shapefiles %>%
+            filter(name %in% c("Australia", "New Zealand"))) +
+  geom_sf(data = quakes_sf,
+          color = "blue")
+```
+
+```{r, echo=FALSE}
+gg_quakes <- ggplot() +
+  geom_sf(data = world_shapefiles %>%
+            filter(name %in% c("Australia", "New Zealand"))) +
+  geom_sf(data = quakes_sf,
+          color = "blue")
+
+ggsave("ggsaves/gg_quakes.png",
+         plot = gg_quakes,
+         width = 7,
+         height = 2)
+knitr::include_graphics("ggsaves/gg_quakes.png")
+```
+
+
+
+

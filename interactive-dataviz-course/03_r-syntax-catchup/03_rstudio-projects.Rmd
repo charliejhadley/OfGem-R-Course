@@ -1,0 +1,118 @@
+---
+title: "Reproducible Data Science with RStudio Projects"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+# Good habits from the start
+
+It's important when you start programming to keep good habits in mind, they're sometimes quite difficult to impose once you've started.
+
+One of the best R habits to keep is to separate your work into distinct **RStudio Projects**.
+
+This has the following benefits:
+
+- Consciously separates work packages - making it easier to context switch
+
+- Makes code transportable - as all file paths are relative
+
+- Simplifies usage of git alongside R
+
+---
+
+# `setwd()` is bad practice
+
+Many users of R begin their work with:
+
+```{r, eval=FALSE, include=TRUE}
+setwd("/Users/charliejhadley/GoogleDrive/courses/interactive-stat-viz")
+```
+
+This is a bad way to start.
+
+- You've immediately tied your code to only working on your operating system AND your machine.
+
+<hr>
+
+This advice is slightly out of context as we're going to start building simple `{ggplot2}` charts before we import datasets, so we'll come back to this point later. 
+
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: RStudio Projects Round Trip
+<p style='color:purple;margin-top:-40px'>SLIDE 1 OF 4</p>
+
+We're going to be creating **many** projects during this course, they should all be saved within the `ggplot2-example-projects` folder you downloaded earlier
+
+1. Add a sub-folder to this location called "initial-notes"
+
+1. Save each script file into this folder
+
+1. Close all open script files in RStudio
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: RStudio Projects Round Trip
+<p style='color:purple;margin-top:-40px'>SLIDE 2 OF 4</p>
+
+RStudio has a built-in menu for working with projects in the top-right hand corner of the screen.
+
+1. Click on the menu
+
+1. Select "New Project"
+
+<center><img src="images/projects-menu.png" width = "500px" alt = 'Projects menu'/></center>
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: RStudio Projects Round Trip
+<p style='color:purple;margin-top:-40px'>SLIDE 3 OF 4</p>
+
+1. Choose "Existing Directory"
+
+1. Navigate to the `initial-notes` directory
+
+1. Create the project
+
+.pull-left[
+<img src="images/new-project-dialog.png" width="350px" alt = RStudio/>
+]
+
+.pull-right[
+<img src="images/project-from-existing-directory.png" width="350px" alt = RStudio/>
+]
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: RStudio Projects Round Trip
+<p style='color:purple;margin-top:-40px'>SLIDE 4 OF 4</p>
+
+RStudio will then reload and the files tab will show the contents of your folder, plus a new file called `initial-notes.Rproj`.
+
+This `initial-notes.Rproj` file is the project file. Let's prove it by completing the round trip.
+
+1. Close RStudio
+
+1. Navigate to the `initial-notes` folder and open the `initial-notes.Rproj` file
+
+1. Voila. RStudio has opened the project.

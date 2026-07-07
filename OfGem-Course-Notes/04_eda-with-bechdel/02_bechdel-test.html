@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+  <head>
+    <title>Exploratory Data Analysis (EDA) with ggplot2</title>
+    <meta charset="utf-8" />
+    <meta name="author" content="Charlie Joey Hadley" />
+    <script src="libs/header-attrs-2.30/header-attrs.js"></script>
+    <link rel="stylesheet" href="www/default.css" type="text/css" />
+    <link rel="stylesheet" href="www/default-fonts.css" type="text/css" />
+    <link rel="stylesheet" href="www/visible-data-style.css" type="text/css" />
+  </head>
+  <body>
+    <textarea id="source">
+class: center, middle, inverse, title-slide
+
+.title[
+# Exploratory Data Analysis (EDA) with ggplot2
+]
+.subtitle[
+## Introducing the bechdel dataset
+]
+.author[
+### Charlie Joey Hadley
+]
+
+---
+
+
+
+# fivethirtyeight: bechdel (I)
+
+.pull-left[
+
+[FiveThirtyEight.com](https://fivethirtyeight.com) does really good data journalism.
+
+They use R for most of their data analysis and make their code/cleaned datasets available through an R package - `{fivethirtyeight}`.
+
+We're going to look at the dataset from this article: [The Dollar-And-Cents Case Against Hollywood’s Exclusion of Women](https://fivethirtyeight.com/features/the-dollar-and-cents-case-against-hollywoods-exclusion-of-women/)
+
+
+]
+
+.pull-right[
+
+&lt;caption&gt;Alison Bechdel's 'The Rule' strip; Dykes to Watch Out For, 1985&lt;/caption&gt;
+&lt;center&gt;&lt;a href="https://www.npr.org/templates/story/story.php?storyId=94202522"&gt;&lt;img src="https://media.npr.org/programs/atc/features/2008/sep/bechdel/rule_540-4b147460dfbfb89a5e4f5aad992bf3be3358e7cc-s1400.jpg" width="300px"/&gt;&lt;/a&gt;
+&lt;/center&gt;
+
+]
+
+---
+
+background-color: #def3f7
+
+# 📝 Task: Set-up our analysis
+&lt;p style='color:purple;margin-top:-40px'&gt;You should be in the &lt;strong&gt;eda-basics&lt;/strong&gt; project&lt;/p&gt;
+
+We're going to do some EDA on the `bechdel` dataset in the R package, let's set-up an script file to get started with.
+
+1. Install the `{fivethirtyeight}` package.
+
+1. Create a new script file called something like `bechdel-eda.R`
+
+1. Load the following packages at the top of your script:
+
+
+``` r
+library("fivethirtyeight")
+library("tidyverse")
+```
+
+---
+
+# How many films passed the Bechdel test? (I)
+
+The `{dplyr}` package contains a host of **verbs** for wrangling and exploring data.
+
+&gt; We say **verb** when really we mean **a function from the tidyverse that does X** 
+
+There's a specific verb we can use for our task, **count()**.
+
+---
+
+# count documentation
+
+If we consult the documentation for an explanation of `count()`, we're introduced to this beast:
+
+&gt; %&gt;%
+
+
+``` r
+starwars %&gt;%
+ count(species, homeworld, sort = TRUE)
+```
+
+The code we will use to split the `start.location` column also uses `%&gt;%`
+
+
+``` r
+bechdel %&gt;%
+  count(binary)
+```
+
+Let's address what `%&gt;%` does...
+
+---
+
+background-color: #def3f7
+
+### 📝 Task: Create a pipe-explanation.R script:
+
+I recommend that you create a new script file to write notes about using the pipe operator.
+
+---
+
+# Little Bunny Foo Foo
+
+To introduce pipes, we're going to borrow an example from [Hadley Wickham](https://twitter.com/AmeliaMN/status/748193609401327616):
+
+*How can we convert this poem into code?*
+
+&gt; Little bunny Foo Foo
+
+&gt; Went hopping through the forest
+
+&gt; Scooping up the field mice
+
+&gt; And bopping them on the head
+
+---
+
+# Coding up little bunny foo foo
+
+&gt; Little bunny Foo Foo &lt;/br&gt;
+&gt; Went hopping through the forest &lt;/br&gt;
+&gt; Scooping up the field mice &lt;/br&gt;
+&gt; And bopping them on the head &lt;/br&gt;
+
+Let's create an instance of a bunny called `foo_foo`
+
+
+``` r
+foo_foo &lt;- little_bunny()
+```
+
+Now let's write the poem out as code:
+
+
+``` r
+bop_on(
+  scoop_up(
+    hop_through(foo_foo, forest),
+    field_mouse
+  ),
+  head
+)
+```
+
+---
+
+# Understanding our code
+
+In order to understand what our code does, we need to parse it:
+
+- Find the deepest expression (the first thing that happens)
+
+- Work backwards (or up) the code
+
+
+``` r
+bop_on(
+  scoop_up(
+   hop_through(foo_foo, forest),
+    field_mouse
+  ),
+  head
+)
+```
+
+This is exactly counter to the order of operations in the original poem.
+
+---
+
+# Piping little bunny foo foo
+
+Let's instantiate a bunny called `foo_foo`
+
+
+``` r
+foo_foo &lt;- little_bunny()
+```
+
+Now write the same code as before but using pipes:
+
+
+``` r
+foo_foo %&gt;%
+  hop_through(forest) %&gt;%
+  scoop_up(field_mouse) %&gt;%
+  bop_on(head)
+```
+
+The order we read operations is exactly the same as the order in which the operations happen!
+
+---
+
+# Comparing the two
+
+Independent of pipes, we create ourselves a little bunny:
+
+
+``` r
+foo_foo &lt;- little_bunny()
+```
+
+Now comparing the two code samples, the one with pipes is easier to parse by eye.
+
+.pull-left[
+
+``` r
+bop_on(
+  scoop_up(
+    hop_through(foo_foo, forest),
+    field_mouse
+  ),
+  head
+)
+```
+]
+
+.pull-right[
+
+``` r
+foo_foo %&gt;%
+  hop_through(forest) %&gt;%
+  scoop_up(field_mouse) %&gt;%
+  bop_on(head)
+```
+]
+
+Admitedly, this doesn't explain what `%&gt;%` actually does!
+
+---
+
+# Simpler %&gt;% example
+
+The pipe operator takes the left-hand side of your expression and inserts it into the first argument of the right-hand side of the expression:
+
+
+``` r
+"cats" %&gt;% rep(4)
+```
+
+--
+
+There's nothing special about `rep`, it's `%&gt;%` which is doing the work.
+
+`%&gt;%` is an example of what's called **syntactic sugar** it makes code easier to write/read.
+
+--
+
+---
+
+# Pushing the pipe further
+
+In some cases you don't want the left-hand side in the first argument, you can explicitly shove it somewhere else by using a period `.`
+
+
+``` r
+"cats" %&gt;% paste(., "are great", "but one can have too many", .)
+```
+
+---
+
+# Where does `%&gt;%` come from?
+
+`magrittr` is the package that gives us `%&gt;%`, it was first introduced in 2014 and since then has become ridiculously popular.
+
+The pipe is now an intrinsic part of the `tidyverse` and made available to us when we load it.
+
+If you want to use %&gt;% in your own packages, then consider using the [usethis package](https://github.com/r-lib)
+
+
+``` r
+usethis::use_pipe()
+```
+
+
+---
+
+# Advice on using `%&gt;%`
+
+The pipe isn't a hammer to be used without exception, some code is both harder to write and read with pipes.
+
+Try to break pipe chains into blocks of similar operatios to make your code easier to understand at a glance:
+
+
+``` r
+raw_data &lt;- read_csv("data-raw/the-file.csv")
+
+clean_data &lt;- raw_data %&gt;%
+  clean() %&gt;%
+  clean_it() %&gt;%
+  cleaning() %&gt;%
+  cleaned()
+
+clean_data &lt;- clean_data %&gt;%
+  normalise() %&gt;%
+  normaler() %&gt;%
+  norm_it()
+```
+
+---
+
+# What if I hate `%&gt;%`?
+
+It's perfectly acceptable to hate `%&gt;%`. 
+
+That's fine. 
+
+It's just sugar to sweeten the already lovely R.
+
+&lt;br&gt;
+&lt;br&gt;
+
+However, you need a basic understanding of it to read most documentation pages in the `tidyverse` (and beyond).
+
+---
+
+## How many films passed the Bechdel test? (II)
+
+The `count()` function is really powerful, we can do hierarchical grouping of all data types:
+
+
+``` r
+bechdel %&gt;%
+  count(year, binary) %&gt;%
+  head()
+```
+
+```
+## # A tibble: 6 × 3
+##    year binary     n
+##   &lt;int&gt; &lt;chr&gt;  &lt;int&gt;
+## 1  1970 PASS       1
+## 2  1971 FAIL       5
+## 3  1972 FAIL       2
+## 4  1972 PASS       1
+## 5  1973 FAIL       4
+## 6  1973 PASS       1
+```
+
+---
+
+# Is there any missing data? (I)
+
+The `filter()` function allows us to query a dataset:
+
+
+``` r
+bechdel %&gt;%
+  filter(year &gt; 2000)
+```
+
+We use `==` for equivalence tests:
+
+
+``` r
+bechdel %&gt;%
+  filter(test == "men")
+```
+
+We can negate conditions in two different ways:
+
+.pull-left[
+
+``` r
+bechdel %&gt;%
+  filter(test != "men")
+```
+
+]
+
+.pull-right[
+
+``` r
+bechdel %&gt;%
+  filter(!test == "men")
+```
+]
+
+---
+
+# Is there any missing data? (II)
+
+We can't use an equivalence test to filter for `NA` values, instead we need to use `is.na()`:
+
+
+``` r
+bechdel %&gt;%
+  filter(is.na(domgross_2013))
+```
+
+The `complete.cases()` function returns only those rows containing zero `NA` values:
+
+
+``` r
+bechdel %&gt;%
+  filter(complete.cases(.))
+```
+
+Let's move on to exploring the data with `{ggplot2}`.
+    </textarea>
+<style data-target="print-only">@media screen {.remark-slide-container{display:block;}.remark-slide-scaler{box-shadow:none;}}</style>
+<script src="https://remarkjs.com/downloads/remark-latest.min.js"></script>
+<script src="https://platform.twitter.com/widgets.js"></script>
+<script>var slideshow = remark.create({
+  "highlightStyle": "github",
+  "highlightLines": true,
+  "countIncrementalSlides": true
+});
+if (window.HTMLWidgets) slideshow.on('afterShowSlide', function (slide) {
+  window.dispatchEvent(new Event('resize'));
+});
+(function(d) {
+  var s = d.createElement("style"), r = d.querySelector(".remark-slide-scaler");
+  if (!r) return;
+  s.type = "text/css"; s.innerHTML = "@page {size: " + r.style.width + " " + r.style.height +"; }";
+  d.head.appendChild(s);
+})(document);
+
+(function(d) {
+  var el = d.getElementsByClassName("remark-slides-area");
+  if (!el) return;
+  var slide, slides = slideshow.getSlides(), els = el[0].children;
+  for (var i = 1; i < slides.length; i++) {
+    slide = slides[i];
+    if (slide.properties.continued === "true" || slide.properties.count === "false") {
+      els[i - 1].className += ' has-continuation';
+    }
+  }
+  var s = d.createElement("style");
+  s.type = "text/css"; s.innerHTML = "@media print { .has-continuation { display: none; } }";
+  d.head.appendChild(s);
+})(document);
+// delete the temporary CSS (for displaying all slides initially) when the user
+// starts to view slides
+(function() {
+  var deleted = false;
+  slideshow.on('beforeShowSlide', function(slide) {
+    if (deleted) return;
+    var sheets = document.styleSheets, node;
+    for (var i = 0; i < sheets.length; i++) {
+      node = sheets[i].ownerNode;
+      if (node.dataset["target"] !== "print-only") continue;
+      node.parentNode.removeChild(node);
+    }
+    deleted = true;
+  });
+})();
+// add `data-at-shortcutkeys` attribute to <body> to resolve conflicts with JAWS
+// screen reader (see PR #262)
+(function(d) {
+  let res = {};
+  d.querySelectorAll('.remark-help-content table tr').forEach(tr => {
+    const t = tr.querySelector('td:nth-child(2)').innerText;
+    tr.querySelectorAll('td:first-child .key').forEach(key => {
+      const k = key.innerText;
+      if (/^[a-z]$/.test(k)) res[k] = t;  // must be a single letter (key)
+    });
+  });
+  d.body.setAttribute('data-at-shortcutkeys', JSON.stringify(res));
+})(document);
+(function() {
+  "use strict"
+  // Replace <script> tags in slides area to make them executable
+  var scripts = document.querySelectorAll(
+    '.remark-slides-area .remark-slide-container script'
+  );
+  if (!scripts.length) return;
+  for (var i = 0; i < scripts.length; i++) {
+    var s = document.createElement('script');
+    var code = document.createTextNode(scripts[i].textContent);
+    s.appendChild(code);
+    var scriptAttrs = scripts[i].attributes;
+    for (var j = 0; j < scriptAttrs.length; j++) {
+      s.setAttribute(scriptAttrs[j].name, scriptAttrs[j].value);
+    }
+    scripts[i].parentElement.replaceChild(s, scripts[i]);
+  }
+})();
+(function() {
+  var links = document.getElementsByTagName('a');
+  for (var i = 0; i < links.length; i++) {
+    if (/^(https?:)?\/\//.test(links[i].getAttribute('href'))) {
+      links[i].target = '_blank';
+    }
+  }
+})();
+// adds .remark-code-has-line-highlighted class to <pre> parent elements
+// of code chunks containing highlighted lines with class .remark-code-line-highlighted
+(function(d) {
+  const hlines = d.querySelectorAll('.remark-code-line-highlighted');
+  const preParents = [];
+  const findPreParent = function(line, p = 0) {
+    if (p > 1) return null; // traverse up no further than grandparent
+    const el = line.parentElement;
+    return el.tagName === "PRE" ? el : findPreParent(el, ++p);
+  };
+
+  for (let line of hlines) {
+    let pre = findPreParent(line);
+    if (pre && !preParents.includes(pre)) preParents.push(pre);
+  }
+  preParents.forEach(p => p.classList.add("remark-code-has-line-highlighted"));
+})(document);</script>
+
+<script>
+slideshow._releaseMath = function(el) {
+  var i, text, code, codes = el.getElementsByTagName('code');
+  for (i = 0; i < codes.length;) {
+    code = codes[i];
+    if (code.parentNode.tagName !== 'PRE' && code.childElementCount === 0) {
+      text = code.textContent;
+      if (/^\\\((.|\s)+\\\)$/.test(text) || /^\\\[(.|\s)+\\\]$/.test(text) ||
+          /^\$\$(.|\s)+\$\$$/.test(text) ||
+          /^\\begin\{([^}]+)\}(.|\s)+\\end\{[^}]+\}$/.test(text)) {
+        code.outerHTML = code.innerHTML;  // remove <code></code>
+        continue;
+      }
+    }
+    i++;
+  }
+};
+slideshow._releaseMath(document);
+</script>
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+(function () {
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src  = 'https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-MML-AM_CHTML';
+  if (location.protocol !== 'file:' && /^https?:/.test(script.src))
+    script.src  = script.src.replace(/^https?:/, '');
+  document.getElementsByTagName('head')[0].appendChild(script);
+})();
+</script>
+  </body>
+</html>

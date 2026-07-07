@@ -1,0 +1,103 @@
+---
+title: "R and CRAN"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+	echo = TRUE,
+	message = FALSE,
+	warning = FALSE
+)
+# library("emojifont")
+library("tidyverse")
+```
+
+# The R Language
+
+R is a scripting language and a very powerful tool for data analysis and presentation.
+
+Primarily, this is thanks to the huge R user base (who are typically called *useRs*)
+
+---
+
+# What is R used for?
+
+useRs have developed a vast range of free and open source libraries/packages covering a vast range of different knowledge/computational domains:
+
+- Statistical Analysis
+
+- Machine Learning
+
+- Image Analysis
+
+- Network Analysis
+
+- ... and many more
+
+---
+
+# R and CRAN
+
+Unlike **any** other programming language there is a unified system for **installing packages easily on Windows, macOS and Linux**.
+
+This is also where you downloaded R from - the Comprehensive R Archive Network [(CRAN)](cran.r-project.org).
+
+---
+
+# ... Windows users and RTools
+
+There's always a slight complication to these things.
+
+Both Linux and macOS come with a number of developer-focused tools pre-installed that aren't in Windows, it's really easy to install them.
+
+> Navigate to [https://cran.r-project.org/bin/windows/Rtools/](https://cran.r-project.org/bin/windows/Rtools/) and download the most recent of the tools.
+
+---
+
+# R, CRAN and Packages
+
+There are 13000+ packages on CRAN. 
+
+Deciding which packages to use (and trust) can be a daunting part of becoming confident and **fluent** in R.
+
+---
+
+# The R Console
+
+R is the name of the programming language and *console* within which many useRs write and evaluate their code.
+
+To use R on your local machine you must [download](https://cran.r-project.org/bin/windows/base/) and install the R Console, it's available on Windows, macOS and Linux.
+
+.pull-left[
+
+Like most consoles, this application provides **only** the following functionality: 
+- Write code and script files
+
+- Evaluate code and script files
+]
+
+.pull-right[
+<img src="images/RConsole.png" width = "400px"/>
+]
+
+---
+
+# The R Console
+
+While it is possible to use the R console for all of your R needs, it's not the best experience you can have.
+
+I highly recommend you use RStudio instead.

@@ -1,0 +1,98 @@
+---
+title: "Ordering charts with factors"
+subtitle: "Why do we need factors?"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("gapminder")
+library("highcharter")
+library("plotly")
+```
+
+# {ggplot2} has a organisation problem
+
+This is currently a bad chart. We can fix it by doing two things:
+
+- Order the bars from longest to shortest
+
+- Order the marital statuses in either size or intrinsic order
+
+.pull-left[
+```{r plot-party-marital-unordered, fig.show='hide'}
+gss_cat %>% 
+  count(partyid, marital) %>% 
+  ggplot(aes(x = n,
+             y = partyid,
+             fill = marital)) +
+  geom_col() +
+  theme_gray(base_size = 20)
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='400px', ref.label="plot-party-marital-unordered"}
+```
+]
+
+---
+
+# So do plotly and highcharter...
+
+.pull-left[
+```{r, echo=FALSE}
+gss_cat %>% 
+  count(partyid, marital) %>% 
+  hchart(
+    type = "bar",
+    hcaes(
+      y = n,
+      x = partyid,
+      group = marital
+    )
+  ) %>% 
+  hc_plotOptions(series = list(stacking = "normal")) 
+```
+]
+
+.pull-right[
+```{r, echo=FALSE}
+gss_cat %>% 
+  count(partyid, marital) %>% 
+  plot_ly() %>% 
+  add_trace(type = "bar",
+            x = ~n,
+            y = ~partyid,
+            color = ~marital) %>% 
+  layout(barmode = "stack")
+```
+
+]
+
+
+---
+
+## Dataviz depend on R's categorical data structure
+
+Data visualisation packages need to know how to order aesthetics. Without any additional information the most sensible option is alphabetic ordering.
+
+Fortunately, base R has a categorical data structure called `factor()` that gives all of the flexibility that we need to order our charts.
+
+
+
+
+
+
+

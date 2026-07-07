@@ -1,0 +1,117 @@
+---
+title: "ggplot2 Extensions"
+subtitle: "Placing {ggplot2} in the R ecosystem"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+# {ggplot2} is dead. Long live {ggplot2}.
+
+The `{ggplot2}` package is the reason many useRs fall in love (and remain in love) with R.
+
+It's even got a **good** [Wikipedia page](https://en.wikipedia.org/wiki/Ggplot2).
+
+Things changed in 2015. Since `{ggplot2}` 2.0.0 the package has sported an official [extensions mechanism](https://ggplot2-book.org/extensions.html) and Hadley Wickham announced the package would rarely receive updates<sup>1</sup>.
+
+.footnote[
+[1] This course has a great example of an exception to this rule! `geom_col()` will now create horizontal bar charts [without needing to use `coord_flip()`](https://www.tidyverse.org/blog/2020/03/ggplot2-3-3-0/#bi-directional-geoms-and-stats).
+]
+
+---
+
+## How to learn to stop worrying and love ggplot2
+
+It is now exceedingly unlikely that future changes to `{ggplot2}` will break your charting code.
+
+Since 2018 the 3.0.0 release brought [tidy evaluation support](https://www.tidyverse.org/blog/2018/07/ggplot2-3-0-0/) which radically future proofs and improves the advanced use of `{ggplot2}`.
+
+.pull-left[
+
+**Official {ggplot2} extensions**
+
+These are 15 listed on [the official website](https://ggplot2-book.org/extensions.html) and I would consider highly trustworthy and future proof.
+
+We're going to explicitly look at:
+
+- `{gganimate}`
+
+- `{ggraph}`
+
+- `{ggrepel}`
+
+]
+
+.pull-left[
+
+**Unofficial {ggplot2} extensions**
+
+These packages are harder to define and might not have long-term viability.
+
+We'll specifically look at the following examples:
+
+- `{ggthemes}`
+
+- `{ggeasy}`
+
+- `{plotly}`
+
+]
+
+---
+
+## quickplot() quick sand
+
+In `{ggplot2}`'s infancy there was a lot of fanfare for the `qplot()` (or `quickplot()`) function.
+
+`qplot()` allows users to build a fairly wide range of charts with far fewer lines than normal `{ggplot2}` code.
+
+However, it's very easy to get stuck when trying to iterate even a little bit beyond the most basic of charts.
+
+Sticking with the `{ggplot2}` foundations in this course you'll be able to create **any** static chart you want - provided you flex your problem solving muscles.
+
+---
+
+### {ggvis} rumours
+
+It's possible that even post 2020 that you'll come across rumours of `{ggvis}`.
+
+This is a now [**dormant package**](https://github.com/rstudio/ggvis) that was intended to provide a complete grammar of graphics for *interactive charts*. [Back in 2017](https://github.com/rstudio/ggvis/commit/0437ede7a063c0b45db424c9d8cd51a8d7ca8707#diff-b335630551682c19a781afebcf4d07bf978fb1f8ac04c6bf87428ed5106870f5) Hadley Wickham changed the phrasing of the package's future from 
+
+> "We **will** come back to `{ggvis}`" 
+
+to
+
+> "We **hope to** come back to `{ggvis}`"  
+
+<hr>
+
+.pull-left[
+If you want interactive content you should look into [shiny.rstudio.com](https://shiny.rstudio.com/).
+
+I'd highly recommend my LinkedIn course: [Building Data Apps with R and Shiny: Essential Training](https://www.linkedin.com/learning/building-data-apps-with-r-and-shiny-essential-training/build-test-and-deploy-apps-easily-in-shiny?u=2125562)
+]
+
+.pull-right[
+<img src='https://www.findingyourway.io/img/lil-course-images/shiny-data-apps.jpg'/>
+]
+
+
+
+
+
+
+
+
+

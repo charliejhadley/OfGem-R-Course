@@ -1,0 +1,426 @@
+---
+title: "Making maps with {ggplot2}"
+subtitle: "Using {ggplot2} to make choropleth"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(fig.width=10, fig.height=6, fig.path='Figs/', warning=FALSE, message=FALSE, cache=TRUE)
+library("htmltools")
+library("sf")
+library("stars")
+library("mapview")
+library("leaflet")
+library("leaflet.extras")
+library("readxl")
+library("janitor")
+library("tidyverse")
+library("rnaturalearthdata")
+library("politicaldata")
+library("albersusa")
+library("ggtext")
+library("DT")
+```
+
+
+# Choropleth
+
+Choropleth is the technical name for "shaded area maps".
+
+They're probably the most frequently produced maps by data analysts/scientists/folks.
+
+.pull-left[
+```{r, eval=TRUE, echo = FALSE, fig.dim=c(5,6), dpi=150}
+pres_2016 <- pres_results %>%
+  filter(year == 2016) %>%
+  mutate(winner = if_else(dem > rep, "Democrat", "Republican"))
+
+usa_sf <- usa_sf()
+pres_2016_sf <- usa_sf %>%
+  left_join(pres_2016,
+            by = c("iso_3166_2" = "state"))
+
+ggplot() +
+  geom_sf(data = pres_2016_sf,
+          aes(fill = winner)) +
+  scale_fill_manual(values = c("Democrat" = "#516DA9",
+                               "Republican" = "#FF4A49")) +
+  theme_void(base_size = 16) +
+  labs(title = "States won by <span style='color:#516DA9'>**Hillary Clinton**</span> and <span style='color:#FF4A49'>**Donald Trump**</span> 
+       in the 2016 Presidential race") +
+  theme(plot.title = element_textbox_simple()) +
+  guides(fill = guide_none())
+```
+]
+
+.pull-right[
+```{r, eval=TRUE, echo=FALSE, fig.dim=c(5,6), dpi=150}
+uk_authority_shp <- read_sf("data/local-authority-shapefiles")
+
+referendum_votes <- read_csv("https://data.london.gov.uk/download/eu-referendum-results/52dccf67-a2ab-4f43-a6ba-894aaeef169e/EU-referendum-result-data.csv") 
+referendum_votes <- clean_names(referendum_votes)
+
+referendum_votes <- referendum_votes %>%
+  select(area_code, area, electorate, votes_cast, valid_votes, pct_remain, pct_leave)
+
+
+referendum_votes <- referendum_votes %>%
+  mutate(result = case_when(pct_remain > pct_leave ~ "Remain",
+                            pct_remain < pct_leave ~ "Leave"))
+
+brexit_by_authority <- uk_authority_shp %>%
+  dplyr::inner_join(referendum_votes,
+                    by = c("lad17cd" = "area_code")) %>%
+  select(area, electorate, result, votes_cast, valid_votes, pct_remain, pct_leave, everything())
+
+
+brexit_by_authority %>%
+  ggplot() +
+  geom_sf(aes(fill = result),
+          colour = "white",
+          lwd = 0.1) +
+  scale_fill_manual(values = c("Leave" = "#005ea7", "Remain" = "#ffb632")) +
+  theme_void(base_size = 16) +
+  labs(title = "Constituencies that voted <span style='color:#005ea7'>**Leave**</span> and <span style='color:#ffb632'>**Remain**</span> in the 2016 Brexit Referendum") +
+  theme(plot.title = element_textbox_simple(minwidth = unit(5, "in"),
+                                            maxwidth = unit(8, "in"))) +
+  guides(fill = guide_none())
+```
+
+]
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: Open scoltand-choropleth
+
+This project contains shapefiles and survey data for Scotland.
+
+---
+
+## What do we need to build a choropleth? (I)
+
+1. Shapefiles. This a is a dataset that stores the **polygons** for every region in your choropleth.
+
+  - Many packages contain ready to go shapefiles.
+  
+```{r, out.height='280px'}
+library("rnaturalearthdata")
+library("mapview")
+countries110 %>% 
+  st_as_sf() %>% 
+  mapview()
+```
+
+---
+
+## What do we need to build a choropleth? (II)
+
+1. Shapefiles. This a is a dataset that stores the **polygons** for every region in your choropleth.
+
+  - Many packages contain ready to go shapefiles.
+  
+  - Shapefiles can be read in using `read_sf()`
+  
+```{r, out.height='200px'}
+scotland_sf <- read_sf("data/scotland-shapefiles/")
+mapview(scotland_sf)
+```
+
+---
+
+## What do we need to build a choropleth? (III)
+
+1. Shapefiles. This a is a dataset that stores the **polygons** for every region in your choropleth.
+
+1. A variable that varies over regions
+
+   - The `obtain-data.R` script downloads and processes local authority service data from [statistics.gov.scot](https://statistics.gov.scot).
+   
+```{r}
+scotland_survey <- read_csv("data/local_authority_services_and_performance_qs.csv")
+```
+
+.footnote[
+See next slide for an interactive table
+]
+
+---
+
+## Scotland survey data (I)
+
+```{r, echo=FALSE}
+scotland_survey %>% 
+  datatable(height = "450px",
+            extensions = "Responsive", 
+            rownames = FALSE)
+```
+
+---
+
+## Scotland survey data (II)
+
+```{r}
+influence_decisions <- scotland_survey %>% 
+  filter(
+    local_authority_services_and_performance ==
+    "I can influence decisions affecting my local area") %>% 
+  select(feature_code, 
+         local_authority_services_and_performance,
+         value)
+```
+
+
+---
+
+## What do we need to build a choropleth? (IV)
+
+1. Shapefiles. This a is a dataset that stores the **polygons** for every region in your choropleth.
+
+1. A variable that varies over regions
+
+1. We need to join these two datasets
+
+  - Always put the `{sf}` object on the LHS side of the join
+
+```{r, eval=FALSE}
+scotland_sf %>% 
+  left_join(influence_decisions,
+            by = ___)
+```
+
+--
+
+```{r}
+scotland_influence_sf <- scotland_sf %>% 
+  left_join(influence_decisions,
+            by = c("lad17cd" = "feature_code"))
+```
+
+---
+
+## geom_sf()
+
+In 2018 [`geom_sf()` was introduced](https://www.tidyverse.org/blog/2018/07/ggplot2-3-0-0/) to {ggplot2} and it knows how to visualise all simple features:
+
+.pull-left[
+```{r plot-scotland-plain, fig.show='hide'}
+scotland_influence_sf %>% 
+  ggplot() +
+  geom_sf()
+```
+]
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, fig.dim=c(2,2.8), dpi=175, ref.label="plot-scotland-plain"}
+```
+]
+
+---
+
+```{r plot-scotland-choropleth-basic, fig.show='hide', eval=FALSE}
+scotland_influence_sf %>% 
+  ggplot() +
+  geom_sf(aes(fill = value))
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, fig.dim=c(3,3), dpi=175}
+scotland_influence_sf %>% 
+  ggplot() +
+  geom_sf(aes(fill = value)) +
+  theme_gray(base_size = 8)
+```
+
+---
+
+## Improving the choropleth (I)
+
+Remember the viridis colour schemes? They're **just better**.
+
+```{r fig.show='hide', eval=FALSE}
+scotland_influence_sf %>% 
+  ggplot() +
+  geom_sf(aes(fill = value)) +
+  scale_fill_viridis_c()
+```
+
+.pull-left[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, fig.dim=c(3,3), dpi=100}
+gg_choro_scot_influence <- scotland_influence_sf %>% 
+  ggplot() +
+  geom_sf(aes(fill = value)) +
+  scale_fill_viridis_c() +
+  theme_gray(base_size = 10)
+gg_choro_scot_influence
+```
+]
+
+.pull-right[
+How could we improve this chart?
+]
+
+---
+
+## Adding a legend for NA values
+
+To add a legend item for the NA values we need to build our chart from scratch again:
+
+- guides can only be drawn for aesthetics included in the chart
+
+- the `colour` aesthetic is currently unused, so let's use that! 
+
+.pull-left[
+```{r, eval=FALSE}
+gg_choro_scot_influence <-
+  scotland_influence_sf %>% 
+  ggplot() +
+  geom_sf(
+    aes(fill = value,
+        colour = "No data")) +
+  scale_fill_viridis_c()
+```
+
+This looks awful!
+
+**But** now we've inserted the chart element we can manipulate it.
+
+]
+
+
+.pull-right[
+```{r, echo=FALSE, fig.dim=c(3,3), dpi=100}
+gg_choro_scot_influence <- scotland_influence_sf %>% 
+  ggplot() +
+  geom_sf(
+    aes(fill = value,
+        colour = "No data")) +
+  scale_fill_viridis_c()
+gg_choro_scot_influence
+```
+
+]
+
+---
+
+This gets us most of the way there:
+
+```{r plot-choro-half-way-there, fig.show='hide'}
+gg_choro_scot_influence +
+  guides(colour = guide_legend(title = "",
+                               override.aes = list(
+                                 fill = "gray50"))
+         )
+```
+
+.pull-left[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, fig.dim=c(3,3), dpi=100, ref.label="plot-choro-half-way-there"}
+```
+]
+
+.pull-right[
+
+Where is the colour legend getting the redish colour from?
+
+Which part of the `{ggplot2}` object do we need to change to supply a new colour?
+
+]
+
+---
+
+```{r plot-choro-all-the-way-there, fig.show='hide'}
+gg_choro_scot_influence <- gg_choro_scot_influence +
+  guides(colour = guide_legend(title = "",
+                               override.aes = list(
+                                 fill = "gray50"))
+         ) +
+  scale_colour_manual(values = "white") +
+  theme_void()
+gg_choro_scot_influence
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, fig.dim=c(4,4), dpi=100, ref.label="plot-choro-all-the-way-there"}
+```
+
+---
+
+## What about adding cities to the choropleth?
+
+To do this we need to create an `{sf}` object containing the city locations:
+
+```{r}
+library("maps")
+scottish_cities_sf <- world.cities %>% 
+  filter(name %in% c("Aberdeen", "Edinburgh", "Glasgow"),
+         country.etc == "UK") %>% 
+  st_as_sf(coords = c("long", "lat"), crs = 4326)
+scottish_cities_sf
+```
+
+---
+
+## geom_sf(data = point)
+
+As introduced before, it's often convenient to add geom specific datasets. This is particularly true for `{ggplot2}` maps.
+
+
+.pull-left[
+```{r plot-scotland-choropleth-and-cities, fig.show="hide"}
+gg_choro_scot_influence +
+  geom_sf(
+    data = scottish_cities_sf) +
+  geom_sf_label(
+    data = scottish_cities_sf,
+    aes(label = name),
+    nudge_y = c(0.2, -0.2, 0.2))
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, fig.dim=c(5,5), dpi=100, ref.label="plot-scotland-choropleth-and-cities"}
+```
+]
+
+---
+
+## Going further with maps
+
+.pull-left[
+For a technical introduction to GIS with R I highly recommend the book which can be [read freely online](https://geocompr.robinlovelace.net/).
+
+If you need to draw journeys on maps then I wrote a [blogpost](https://www.findingyourway.io/blog/2018/02/28/2018-02-28_great-circles-with-sf-and-leaflet/) that has been well received.
+<hr>
+I'm working on a dedicated mapping dataviz course<sup>1</sup> for [R for the Rest of Us](https://rfortherestofus.com/) that will launch in 2021.
+]
+
+.pull-right[
+<center>
+<img src='https://geocompr.robinlovelace.net/images/cover.png' height='200px'/>
+<br>
+<br>
+<img src='images/r-for-the-rest-of-us.png' height='150px'/>
+
+</center>
+]
+
+.footnote[
+[1] This will be a paid course. The Geocomputation with R book is free and there are many other free online resources!
+]
+
+
+
+
+
+
+
+
+
+

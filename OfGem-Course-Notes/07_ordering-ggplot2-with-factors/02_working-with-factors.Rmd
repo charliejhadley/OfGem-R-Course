@@ -1,0 +1,174 @@
+---
+title: "Ordering {ggplot2} with factors"
+subtitle: "Working with factors"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("gapminder")
+```
+
+# Introducing factor()
+
+We've created vectors several times, so let's create one more:
+
+```{r}
+butterfly_obvs_vector <- c("Butterfly", "Egg", "Chrysalis",
+                           "Caterpillar", "Egg", "Butterfly")
+```
+
+There's no **order** in this data structure.
+
+We can specify order using `factor()`
+
+```{r}
+butterfly_obvs_factor <- 
+  factor(c("Butterfly", "Egg", "Chrysalis",
+           "Caterpillar", "Egg", "Butterfly"),
+         levels = c("Egg", "Caterpillar",
+                    "Chrysalis", "Butterfly"))
+```
+
+---
+
+## factor() levels persist
+
+If we extract a component of the factor by indexing... the levels still persist:
+
+```{r}
+butterfly_obvs_factor[1]
+```
+
+We can use `levels()` to extract the levels from the factor:
+
+```{r}
+levels(butterfly_obvs_factor)
+```
+
+---
+
+## Base R doesn't give many tools for manipulating factors
+
+It's actually very messy to manipulate factors in base R.
+
+Let's take the example of reversing the levels:
+
+```{r}
+factor(butterfly_obvs_factor,
+       levels = rev(levels(butterfly_obvs_factor)))
+```
+
+---
+
+## {forcats} makes everything simpler
+
+The `{forcats}` package is loaded as part of the base tidyverse and simplifies **everything**.
+
+```{r}
+fct_rev(butterfly_obvs_factor)
+```
+
+It's designed to work within the `mutate()` function and radically simplifies organising `{ggplot2}` charts.
+
+---
+
+## ... ordered factors (I)
+
+While all factors have levels only some have *order*
+
+```{r}
+is.ordered(iris$Species)
+```
+
+```{r}
+is.ordered(bechdel$clean_test)
+```
+
+`{tibble}`'s printing method actually points this out by labelling the `clean_test` as `<ORD>`
+
+```{r}
+bechdel
+```
+
+---
+
+## ... ordered factors (II)
+
+It's important to note that `{ggplot2}` does handle ordered and unordered factors differently.
+
+.pull-left[
+
+With an ordered factor the `scale_viridis_d()` is used.
+
+```{r echo=FALSE, message=FALSE, warning=FALSE, dpi=150, out.height='350px'}
+bechdel %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013,
+             colour = clean_test)) +
+  geom_point(size = 5) +
+  theme_gray(base_size = 20)
+```
+
+]
+
+.pull-right[
+
+After removing the `ordered` class the default colour scheme is used.
+
+```{r echo=FALSE, message=FALSE, warning=FALSE, dpi=150, out.height='350px'}
+bechdel %>%
+  mutate(clean_test = 
+           factor(clean_test, 
+                  ordered = FALSE)) %>% 
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013,
+             colour = clean_test)) +
+  geom_point(size = 5) +
+  theme_gray(base_size = 20)
+```
+]
+
+---
+
+## ... ordered factors (III)
+
+There isn't (yet) a `{forcats}` method for removing the `ordered` class... I know this because I added a [feature request](https://github.com/tidyverse/forcats/issues/216) for it.
+
+At the moment we're forced to do the following:
+
+```{r}
+bechdel %>%
+  mutate(clean_test = factor(clean_test, ordered = FALSE))
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

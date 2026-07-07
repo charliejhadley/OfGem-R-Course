@@ -1,0 +1,112 @@
+---
+title: "Interactive data visualisations with htmlwidgets and Shiny"
+subtitle: "Shiny Basics"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r, include=FALSE}
+knitr::opts_chunk$set(fig.width=10, fig.height=6, fig.path='Figs/',
+                      echo=FALSE, warning=FALSE, message=FALSE)
+```
+
+# How do you explain a thing like Shiny?
+
+To give you a complete understanding of Shiny, you need to know two things:
+
+.pull-left[
+
+**Shiny** is a "self-contained" web framework for building interactive web elements with R code.
+
+]
+
+.pull-right[
+
+A **Shiny app** is an interactive web application viewed in a web browser.
+
+**Shiny apps** must be connected to a web server in order to work.  
+
+]
+
+---
+
+# Shiny on your machine or someone else's
+
+When you come to build a Shiny app you must decided up front which of the following is true:
+
+1. The Shiny app will only ever be run on my machine, when I want to see it.
+
+--
+
+1. The Shiny app will need to appear on someone else's machine, when they want to see it.
+This means your app needs to be hosted on a **server**.
+
+<br>
+
+--
+
+If your answer is **Scenario 1**, this means your app will only need to run on your **local machine**.
+
+--
+
+If your answer is **Scenario 2**, this means your app needs to be hosted on a **server**.
+
+---
+
+# Local machines vs servers
+
+.pull-left[
+
+A Shiny app can run on your **local machine** by simply pressing the "Run App" inside of RStudio.
+
+Nothing else needs to be installed or configured.
+
+That's why we say Shiny is a self-contained web framework.
+
+]
+
+--
+
+.pull-right[
+
+A **Shiny app** is an interactive web application viewed in a web browser.
+
+**Shiny apps** must be connected to a web server in order to work.
+
+There are many different ways you can host a Shiny app.
+
+]
+
+---
+
+# What are we going to cover?
+
+1. The two halves of a Shiny app.
+
+2. Building the very basic Shiny app demonstrated in the GIF on this slide.
+
+3. The extreme basics of reactive expressions.
+
+4. Where can Shiny apps be deployed?
+
+<center><img src="images/shiny-demo_curve-plot.gif" width = "60%"/></center>
+
+---
+
+# Example shiny apps
+
+Here are some examples of what you can build, moving from simple to complicated:
+
+- http://shiny.rstudio.com/gallery/
+
+- https://livedataoxford.shinyapps.io/CRUK-Collaboration-Network/
+
+- https://daattali.com/shiny/cfl/

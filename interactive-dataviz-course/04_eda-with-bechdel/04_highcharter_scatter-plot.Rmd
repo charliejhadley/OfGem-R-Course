@@ -1,0 +1,333 @@
+---
+title: "Scatter plots with {highcharter}"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+background-color: #def3f7
+
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("highcharter")
+```
+
+
+# `r emo::ji("memo")` Where are we?
+<p style='color:purple;margin-top:-40px'>You should be in the <strong>eda-basics</strong> project</p>
+
+We're continuing to work in the `eda-basics` project, and adding code to the `bechdel-eda.R` script.
+
+---
+
+# Highcharter
+
+Highcharter uses the highcharts library to create extremely professional charts.
+
+However, it's extremely important to remember that this library cannot be used freely for commercial purposes:
+
+```{r eval=FALSE, message=TRUE, warning=TRUE}
+library("highcharter")
+Highcharts (www.highcharts.com) is a Highsoft software product which is
+not free for commercial and Governmental use
+```
+
+---
+
+# hchart() and hcaes()
+
+The highcharter library has been designed very much like `gglot2`:
+
+- `hchart` creates a chart
+- `hcaes` species the aesthetic mappings, using naked_column_names
+
+```{r, eval=FALSE}
+bechdel %>%
+  hchart(type = "scatter",
+         hcaes(
+           x = ,
+           y = ,
+           group = 
+         ))
+```
+
+---
+
+# Bechdel scatter
+
+.pull-left[
+```{r, eval=FALSE}
+bechdel %>%
+  hchart(type = "scatter",
+         hcaes(
+           x = budget_2013,
+           y = domgross_2013,
+           group = clean_test
+         ))
+```
+]
+
+.pull-right[
+How can we improve this chart?
+]
+```{r, echo=FALSE}
+bechdel %>%
+  hchart(type = "scatter",
+         hcaes(
+           x = budget_2013,
+           y = domgross_2013,
+           group = clean_test
+         )) %>% 
+  hc_size(height = "300px")
+```
+
+---
+
+## Highchart axes (I)
+
+We modify the x and y axes with `hc_xAxis()` and `hc_yAxis()`.
+
+Start with the official highcharts API documentation:
+
+- https://api.highcharts.com/highcharts/xAxis
+
+- https://api.highcharts.com/highcharts/yAxis
+
+And then convert that to `{highcharter}` code...
+
+---
+
+## Highchart axes (II)
+
+In highcharts we would control axis label formatting as follows:
+
+```{json}
+xAxis : {
+  labels : {
+    formatter
+  }
+}
+```
+
+The equivalent code in {highcharter} is
+
+```{r, eval=FALSE}
+hc_xAxis(labels = list(
+  formatter =
+  ))
+```
+
+---
+
+# Highchart formatters
+
+We need to write JavaScript to create custom formatters for highcharts.
+
+They have this format:
+
+```{markdown}
+JS("function(){
+    return ('$' + this.x)
+   }")
+```
+
+- `JS()`is an R function within which we write JavaScript that's then run *as JavaScript*.
+
+- The `+` operator is used to concatenate strings in JavaScript
+
+- The `this` object contains data about the current *thing*
+
+  - We extract the internal parts of `this` with `.x` which is similar to how we use `$` in R code
+
+---
+
+## Highchart axes (III)
+
+.pull-left[
+To prefix our x axis with $ we need this formatter.
+
+Unfortunately, we'll need to format the number ourselves.
+]
+
+.pull-right[
+```{r, eval=FALSE}
+hc_xAxis(labels = list(
+formatter = JS("function(){
+    return ('$' + this.value)
+   }")))
+```
+]
+
+```{r, echo=FALSE}
+bechdel %>%
+  hchart(type = "scatter",
+         hcaes(
+           x = budget_2013,
+           y = domgross_2013,
+           group = clean_test
+         )) %>% 
+  hc_xAxis(labels = list(
+formatter = JS("function(){
+    return ('$' + this.value)
+   }"))) %>% 
+  hc_size(height = "300px")
+```
+
+---
+
+## Highchart axes (IV)
+
+.pull-left[
+This will format our number satisfactorily
+]
+
+.pull-right[
+```{r, eval=FALSE}
+JS("function(){
+    return ('$' + 
+    this.value / 1000000 + 
+    ' M')
+   }")))
+```
+]
+
+---
+
+# Which movie is that?
+
+At the moment our scatter plot doesn't tell us which movie is which.
+
+```{r, echo=FALSE}
+bechdel %>%
+  hchart(type = "scatter",
+         hcaes(
+           x = budget_2013,
+           y = domgross_2013,
+           group = clean_test
+         )) %>% 
+  hc_size(height = "400px")
+```
+
+---
+
+# Highcharter tooltip
+
+Tooltips in {highcharter} are split into two sections:
+
+<img src='images/highcharter-tooltip-format.png'/>
+
+Sometimes we're lucky and we can modify these individual parts of the tool **without** needing to use a JavaScript **formatter**.
+
+---
+
+# Highchart *Format
+
+While we need to use JavaScript for **formatters** we can use [`"format strings"`](https://www.highcharts.com/docs/chart-concepts/labels-and-string-formatting) for pointFormat, headerFormat and all the other *Format attributes.
+
+Format strings don't need to be written in `JS()` and work as follows:
+
+```{markdown}
+"{point.title} <br> 
+Budget: {point.x} <br> 
+Domestic Gross: {point.y}"
+```
+
+The `<br>` seen here is the HTML tag for line break.
+
+---
+
+## headerFormat
+
+As detailed in the [API docs](https://api.highcharts.com/highcharts/tooltip.headerFormat) we only have access to:
+
+- point.key 
+
+- series.name
+
+- series.color
+
+<hr>
+
+Unfortunately, the `title` of the movie doesn't belong in any of these places.
+
+So the easiest thing is to turn this off
+
+```{r, eval=FALSE}
+hc_tooltip(headerFormat = ""))
+```
+
+
+---
+
+## Labelling our movies
+
+This gets us a lot of the way, but not the whole way.
+
+```{r, eval=FALSE}
+bechdel %>%
+  hchart(type = "scatter",
+         hcaes(
+           x = budget_2013,
+           y = domgross_2013,
+           group = clean_test
+         )) %>% 
+  hc_tooltip(pointFormat = "<b>{point.title}</b> <br> 
+             Budget: Highchart.{point.x / 100} <br> 
+             Domestic Gross: {point.y}")
+```
+
+---
+
+# An easier way with {scales}
+
+We could create the formatted labels for the chart **inside** of the dataset through the `{scales}` package.
+
+```{r}
+library("scales")
+number(1992443443.23, scale = 1E-9, accuracy = 1, suffix = " Billion")
+```
+
+---
+
+# Preformatting our labels
+
+```{r, eval=FALSE}
+bechdel %>% 
+  select(contains("budget"), contains("gross"), title, clean_test) %>% 
+  mutate(budget_2013_formatted = dollar(budget_2013,
+                                        scale = 1E-6,
+                                        accuracy = 1,
+                                        suffix = " Million"),
+         domgross_2013_formatted = dollar(domgross_2013,
+                                        scale = 1E-6,
+                                        accuracy = 1,
+                                        suffix = " Million")) %>% 
+  hchart(type = "scatter",
+         hcaes(
+           x = budget_2013,
+           y = domgross_2013,
+           group = clean_test
+         )) %>% 
+  hc_tooltip(pointFormat = "<b>{point.title}</b> <br> 
+             Budget: {point.budget_2013_formatted} <br> 
+             Domestic Gross: {point.domgross_2013_formatted}")
+```
+
+
+
+
+
+
+
+

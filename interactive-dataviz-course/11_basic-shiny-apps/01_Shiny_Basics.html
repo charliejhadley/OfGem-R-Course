@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+  <head>
+    <title>Two halves of a Shiny app</title>
+    <meta charset="utf-8" />
+    <script src="libs/htmlwidgets-1.3/htmlwidgets.js"></script>
+    <script src="libs/jquery-1.12.4/jquery.min.js"></script>
+    <link href="libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet" />
+    <script src="libs/datatables-binding-0.5/datatables.js"></script>
+    <link href="libs/dt-core-bootstrap-1.10.16/css/dataTables.bootstrap.min.css" rel="stylesheet" />
+    <link href="libs/dt-core-bootstrap-1.10.16/css/dataTables.bootstrap.extra.css" rel="stylesheet" />
+    <script src="libs/dt-core-bootstrap-1.10.16/js/jquery.dataTables.min.js"></script>
+    <script src="libs/dt-core-bootstrap-1.10.16/js/dataTables.bootstrap.min.js"></script>
+    <link href="libs/crosstalk-1.0.0/css/crosstalk.css" rel="stylesheet" />
+    <script src="libs/crosstalk-1.0.0/js/crosstalk.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="libs/bootstrap-3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+    <script src="libs/bootstrap-3.3.7/js/bootstrap.min.js"></script>
+    <script src="libs/bootstrap-3.3.7/shim/html5shiv.min.js"></script>
+    <script src="libs/bootstrap-3.3.7/shim/respond.min.js"></script>
+    <link rel="stylesheet" href="www/visible-data-style.css" type="text/css" />
+    <link rel="stylesheet" href="www/default-fonts.css" type="text/css" />
+    <link rel="stylesheet" href="www/default.css" type="text/css" />
+  </head>
+  <body>
+    <textarea id="source">
+class: center, middle, inverse, title-slide
+
+# Two halves of a Shiny app
+
+---
+
+
+# Two halves of a Shiny app
+
+Shiny apps have two distinct parts to them:
+
+&lt;br&gt;
+
+.pull-left[
+
+What the user sees.
+
+&lt;br&gt;
+
+This is called the **UI** (user interface), or the **client-side** part of the app.
+
+]
+
+.pull-right[
+
+What the app does.
+
+&lt;br&gt;
+
+This is the **server side** of the app, where R code is run.
+
+]
+
+---
+
+# Splitting your **ui** and **server** components (I)
+
+Many introductory Shiny courses show learners how to create Shiny apps using the following structure:
+
+
+```r
+library("shiny")
+
+ui &lt;- fluidPage()
+server &lt;- function(input, output, server){
+  serverStuff()
+}
+
+shinyApp(ui, server)
+```
+
+Unfortunately, beyond toy examples this will become unwiedly and confusing. 
+
+In programming there's a principle of "separation of concerns", which we follow by creating two files
+
+- server.R
+- ui.R
+
+---
+
+# Splitting your **ui** and **server** components (II)
+
+Whenever you want to start creating a Shiny app, start a new RStudio Project and add the following two files:
+
+`ui.R`&lt;sup&gt;1&lt;/sup&gt;
+
+
+```r
+# Load any CSS, JavaScript or HTML dependencies you need here
+fluidPage()
+```
+
+`server.R`
+
+
+```r
+# Load packages and datasets here
+function(input, output, session){
+  # Write any code that depends on user interaction, 
+  # R code or server-side changes here.
+}
+```
+
+.footnote[
+[1] If you've never done web dev before, don't worry about the definitions of CSS/JavaScript/HTML. All necessary explanations will be provided later in the course.
+]
+
+---
+
+# Shiny apps on your local machine
+
+To build Shiny apps on your local machine you need to install the necessary machinery for the web framework - all of which is contained within the `shiny` library.
+
+&lt;br&gt;
+
+When a Shiny app is running on your local machine a local web-server allows you to interact with the application.
+
+&lt;br&gt;
+
+In order to deploy Shiny apps to the web, you need to have Shiny Server running somewhere.
+
+---
+
+# Shiny apps shared on the web
+
+Shiny Server [Open Source] is free and can be set-up on a server fairly easily, and there's a great tutorial here: http://deanattali.com/2015/05/09/setup-rstudio-shiny-server-digital-ocean/
+
+BUT.
+
+&gt;- This isn't actually fairly easy
+&gt;- It costs money
+&gt;- It costs time to maintain
+
+---
+
+# Shiny apps shared on the web
+
+[shinyapps.io](shinyapps.io) is a hosted solution for sharing Shiny apps on the web, run by RStudio.
+
+There's a free tier of the service available and that's what we're going to be using later in this course.
+
+Before that - let's introduce the basic syntax and mechanics of a Shiny app.
+
+---
+
+# Shiny templates
+
+RStudio includes two templates for creating Shiny apps which are available from File -&gt; New, however these are fairly advanced templates to begin with.
+
+&lt;div class="row"&gt;
+  &lt;div class="col-md-1"&gt;&lt;/div&gt;
+  &lt;div class="col-md-3"&gt;&lt;center&gt;&lt;img src="images/shiny_templates_menubar.png" width = "100%" alt = Beamer/&gt;&lt;/center&gt;&lt;/div&gt;
+  &lt;div class="col-md-8"&gt;&lt;center&gt;&lt;img src="images/shiny_templates_dialog.png" width = "50%" alt = Beamer/&gt;&lt;/center&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;br&gt;
+It is also important to identify the difference between "single-file" and "multi-file" apps:
+
+&gt;- Single-file apps are easy to write small interactive examples, but cannot [easily] be deployed to shinyapps.io
+&gt;- Multiple-file apps are what you want. 
+
+---
+
+# Shiny templates
+
+The exercise folder contains a subdirectory called "shiny_basic", we're going to use this to introduce the structure of a shiny app by building the following interactive app:
+
+
+&lt;center&gt;&lt;img src="images/shiny-demo_curve-plot.gif" width = "80%" alt = Beamer/&gt;&lt;/center&gt;
+
+---
+
+## How Shiny works (I)
+
+&lt;center&gt;&lt;img src="images/shiny_multiple_files.png" width = "100%" alt = Beamer/&gt;&lt;/center&gt;
+
+---
+
+## How Shiny works (II)
+
+&lt;center&gt;&lt;img src="images/shiny_multiple_files_input.png" width = "100%" alt = Beamer/&gt;&lt;/center&gt;
+
+---
+
+## How Shiny works (III)
+
+&lt;center&gt;&lt;img src="images/shiny_multiple_files_output.png" width = "100%" alt = Beamer/&gt;&lt;/center&gt;
+
+---
+
+## render* and output* (IIII)
+
+Every type of output you wish to display in a shiny app has a corresponding rendering function:
+
+&lt;!-- Render | Output --&gt;
+&lt;!-- ------------- | ------------- --&gt;
+&lt;!-- output$my_ui &lt;- renderUI | uiOutput("my_ui") --&gt;
+&lt;!-- output$my_plot &lt;- renderPlot | plotOutput("my_plot") --&gt;
+&lt;!-- output$my_text &lt;- renderText | verbatimTextOutput("my_text") --&gt;
+
+<div id="htmlwidget-c48801a288476a567f31" style="width:100%;height:auto;" class="datatables html-widget"></div>
+<script type="application/json" data-for="htmlwidget-c48801a288476a567f31">{"x":{"style":"bootstrap","filter":"none","data":[["output$my_ui &lt;- renderUI","output$my_plot &lt;- renderPlot","output$my_text &lt;- renderText"],["uiOutput(\"my_ui\")","plotOutput(\"my_plot\")","verbatimTextOutput(\"my_text\")"]],"container":"<table class=\"table table-striped table-hover\">\n  <thead>\n    <tr>\n      <th>render*<\/th>\n      <th>*output<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+
+---
+
+## Exercises (basic app: 10mins)
+
+Exercises_ShinyBasic_basic.Rmd
+
+---
+
+
+---
+
+## How does Shiny *really* work?
+
+Much of the Shiny library simply provides wrappers for writing HTML:
+
+&lt;div class="incremental"&gt; 
+
+```r
+library(shiny)
+fluidPage()
+```
+
+<div class="container-fluid"></div>
+
+
+```html
+&lt;div class="container-fluid"&gt;&lt;/div&gt;
+```
+
+
+Interactive portions of a Shiny app also include JavaScript, which is awaiting a value from the server.
+
+
+```r
+selectInput("my_input_name", "label", choices = c("a","b"), selected = "a")
+```
+
+
+```html
+&lt;div class="form-group shiny-input-container"&gt;
+  &lt;label class="control-label" for="thisVar"&gt;label&lt;/label&gt;
+  &lt;div&gt;
+    &lt;select id="thisVar"&gt;&lt;option value="1" selected&gt;1&lt;/option&gt;
+&lt;option value="2"&gt;2&lt;/option&gt;
+&lt;option value="3"&gt;3&lt;/option&gt;&lt;/select&gt;
+    &lt;script type="application/json" data-for="thisVar" data-nonempty=""&gt;{}&lt;/script&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+```
+
+This provides a clue as to how to `htmlwidget` visualisations are included Shiny apps.
+&lt;/div&gt;
+    </textarea>
+<style data-target="print-only">@media screen {.remark-slide-container{display:block;}.remark-slide-scaler{box-shadow:none;}}</style>
+<script src="https://remarkjs.com/downloads/remark-latest.min.js"></script>
+<script>var slideshow = remark.create({
+"highlightStyle": "github",
+"highlightLines": true,
+"countIncrementalSlides": false
+});
+if (window.HTMLWidgets) slideshow.on('afterShowSlide', function (slide) {
+  window.dispatchEvent(new Event('resize'));
+});
+(function(d) {
+  var s = d.createElement("style"), r = d.querySelector(".remark-slide-scaler");
+  if (!r) return;
+  s.type = "text/css"; s.innerHTML = "@page {size: " + r.style.width + " " + r.style.height +"; }";
+  d.head.appendChild(s);
+})(document);
+
+(function(d) {
+  var el = d.getElementsByClassName("remark-slides-area");
+  if (!el) return;
+  var slide, slides = slideshow.getSlides(), els = el[0].children;
+  for (var i = 1; i < slides.length; i++) {
+    slide = slides[i];
+    if (slide.properties.continued === "true" || slide.properties.count === "false") {
+      els[i - 1].className += ' has-continuation';
+    }
+  }
+  var s = d.createElement("style");
+  s.type = "text/css"; s.innerHTML = "@media print { .has-continuation { display: none; } }";
+  d.head.appendChild(s);
+})(document);
+// delete the temporary CSS (for displaying all slides initially) when the user
+// starts to view slides
+(function() {
+  var deleted = false;
+  slideshow.on('beforeShowSlide', function(slide) {
+    if (deleted) return;
+    var sheets = document.styleSheets, node;
+    for (var i = 0; i < sheets.length; i++) {
+      node = sheets[i].ownerNode;
+      if (node.dataset["target"] !== "print-only") continue;
+      node.parentNode.removeChild(node);
+    }
+    deleted = true;
+  });
+})();</script>
+
+<script>
+(function() {
+  var links = document.getElementsByTagName('a');
+  for (var i = 0; i < links.length; i++) {
+    if (/^(https?:)?\/\//.test(links[i].getAttribute('href'))) {
+      links[i].target = '_blank';
+    }
+  }
+})();
+</script>
+
+<script>
+slideshow._releaseMath = function(el) {
+  var i, text, code, codes = el.getElementsByTagName('code');
+  for (i = 0; i < codes.length;) {
+    code = codes[i];
+    if (code.parentNode.tagName !== 'PRE' && code.childElementCount === 0) {
+      text = code.textContent;
+      if (/^\\\((.|\s)+\\\)$/.test(text) || /^\\\[(.|\s)+\\\]$/.test(text) ||
+          /^\$\$(.|\s)+\$\$$/.test(text) ||
+          /^\\begin\{([^}]+)\}(.|\s)+\\end\{[^}]+\}$/.test(text)) {
+        code.outerHTML = code.innerHTML;  // remove <code></code>
+        continue;
+      }
+    }
+    i++;
+  }
+};
+slideshow._releaseMath(document);
+</script>
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+(function () {
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src  = 'https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-MML-AM_CHTML';
+  if (location.protocol !== 'file:' && /^https?:/.test(script.src))
+    script.src  = script.src.replace(/^https?:/, '');
+  document.getElementsByTagName('head')[0].appendChild(script);
+})();
+</script>
+  </body>
+</html>

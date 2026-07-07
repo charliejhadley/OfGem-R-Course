@@ -1,0 +1,72 @@
+---
+title: "Choosing you GIS packages"
+author: "Martin John Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+# rgdal, sp and sf
+
+If you've done GIS with R over the last few years, it's more than likely you've used a combination of the `rgdal` and `sp` packages.
+
+It's highly recommended that from now on you use the `sf` package, and if possible backport your code to `sf`.
+
+---
+
+# Can I trust sf?
+
+`sf` is a fairly young package (first commit in 2016) that provides a unified system for working with GIS data in a tidyverse compatible workflow.
+
+`sf` development was initiated and funded by the R Consortium - we can put faith in it being the future of GIS in R.
+
+Here's the sf website: [https://r-spatial.github.io/sf/](https://r-spatial.github.io/sf/)
+
+---
+
+# What can sf do?
+
+- `sf` can easily convert to/from `sp` and other popular GIS and R data formats
+- `sf` simplifies importing GIS datasets compared to both `sp` and `rgdal`
+- `sf` has built-in tools for geometric calculations (union, intersect, area, great circles, etc)
+- `sf` data structures can be easily visualised with `ggplot2`
+
+
+- Support for spatial databases is currently under development.
+
+---
+
+# Installing sf
+
+Installing `sf` is *usually* very simple, as always type the following in the console:
+
+```{r, eval = FALSE}
+install.packages("sf")
+```
+
+You **need** `RTools` installed on Windows - if you haven't already done so download them from here [https://cran.r-project.org/bin/windows/Rtools/](https://cran.r-project.org/bin/windows/Rtools/).
+
+There are additional instructions for other Operating Systems here - [https://github.com/r-spatial/sf#installing](https://github.com/r-spatial/sf#installing)
+
+---
+
+# A final word
+
+Unfortunately, most of the questions/answers on StackExchange about GIS with R will be based on `sp` and `rgdal` workflows.
+
+It's fairly simple to convert between `sp` objects and `sf`, we highly recommend that you try and re-write code to use `sf` as you'll find life much easier.
+
+There's also the opportunity to get involved in the #rstats community by providing conversions of code to `sf` :)
+
+
+
+
+
+

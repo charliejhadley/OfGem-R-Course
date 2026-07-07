@@ -1,0 +1,101 @@
+---
+title: "RMarkdown and ggplot2"
+subtitle: "Short articles with html_document"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: eda-basics Project
+
+Let's create a new project called `rmarkdown-basics`
+
+.pull-left[
+1. Click on the project menu
+
+1. Select "New Project"
+
+1. Choose "New Directory"
+
+1. Choose "New Project"
+
+1. Type the project name<sup>1</sup>: `rmarkdown-basics`
+
+1. Create the project in the `ggplot2-example-projects` folder
+
+1. File -> New -> R Markdown
+]
+
+.pull-right[
+If you don't see this dialog, run `install.packages("rmarkdown")`
+
+<center><img src='images/RMarkdown-documents.png' width='200px'/></center>
+
+8\. Click "Ok"
+
+9\. Save this file as `ggplot2-charts-in-rmarkdown.Rmd`
+]
+
+---
+background-image: url(images/rmarkdown-annotated.png)
+background-color: white
+background-size: contain
+class: center, bottom, inverse
+
+# Understanding an RMarkdown document
+
+---
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: Generating output from .Rmd
+<p style='color:purple;margin-top:-40px'>You should be in the <strong>rmarkdown-basics</strong> project.</p>
+
+We're currently looking at the source .Rmd file.
+
+To generate the output document, we need to **knit** the document together:
+
+1. Always save your .Rmd file before generating output.
+
+1. Click the knit button
+
+<img src='images/knit-button.png' width='400px'/>
+
+---
+
+# Preview in... (I)
+
+By default, RMarkdown documents will be previewed in a new window within the RStudio application.
+
+It's important to understand what's happened here:
+
+1. The `{knitr}` package has created a new `.html` file in your project directory
+
+1. RStudio has then opened the `.html` file in either the `Viewer` tab or a new window.
+
+You can change this behaviour by clicking on the cog next to the **knit** button:
+
+<img src='images/preview-in-menu.png' width='400px'/>
+
+---
+
+# Preview in... (II)
+
+RStudio can preview the `.html` file **because it's a browser built on Chromium**.
+
+However, it's a rubbish web browser. There are many types of content that won't display correctly in RStudio's viewer.
+
+It's **highly recommended** that you view the output in your default browser<sup>1</sup>
+
+<img src='images/open-in-new-window.png' width='400px'/>
+
+.footnote[
+[1] Microsoft recommend that Windows users switch from Internet Explorer (IE) to Microsoft Edge. IE will not correctly display your RMarkdown `.html` output.
+]

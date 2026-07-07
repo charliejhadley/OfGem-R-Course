@@ -1,0 +1,61 @@
+---
+title: "Displaying choropleth in Shiny apps"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlight: haddock
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+# htmlwidgets...
+
+`{leaflet}` is an example of a **htmlwidget** package. 
+
+These packages wrap JavaScript packages to allow R users to create interactive dataviz directly from R. Learn more about them at [htmlwidget.org](http://htmlwidgets.org).
+
+---
+
+# htmlwidgets and Shiny
+
+All good htmlwidget packages can be displayed in Shiny apps.
+
+If a package contains a pair of `render*()` and `*Output()` functions, you know it can be displayed in a Shiny app.
+
+You **must** load the htmlwidget package in **both the server.R and ui.R files**.
+
+---
+
+# leaflet and Shiny
+
+`{leaflet}` provides the following support for Shiny:
+
+- Display maps with a combination of `renderLeaflet()` and `leafletOutput()`.
+
+- Click and hover events inside of a map can be used to update the Shiny app<sup>1</sup>
+
+.footnote[
+[1] - See later examples.
+]
+
+---
+
+# Group Shiny Challenge
+
+Create a Shiny app that allows the user to do the following:
+
+- Select a VALID year from the gapminder dataset
+
+When the user changes the year, the following is updated:
+
+- A leaflet choropleth shows the `gdpPercap` for each country, with an appropriate legend
+

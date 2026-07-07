@@ -1,0 +1,177 @@
+---
+title: "leaflet choropleth"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlight: haddock
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+We're going to create this choropleth with leaflet:
+
+```{r message=FALSE, warning=FALSE, echo = FALSE, out.width='100%', cache=TRUE}
+library("tidyverse")
+library("rnaturalearthdata")
+library("gapminder")
+library("sf")
+library("countrycode")
+
+world_sf <- countries110 %>%
+  st_as_sf()
+colnames(world_sf) <- tolower(colnames(world_sf))
+
+gapminder_2007 <- gapminder %>%
+  filter(year == 2007)
+
+gapminder_2007 <- gapminder_2007 %>%
+  mutate(iso3c = countrycode(country, 
+                             origin = "country.name",
+                             destination = "iso3c"))
+
+gapminder_sf_2007 <- world_sf %>%
+  left_join(gapminder_2007,
+            by = c("iso_a3" = "iso3c"))
+
+palette_life_exp <- colorBin("Purples", gapminder_sf_2007$lifeExp)
+
+library("webshot")
+
+lf_world_gapminder_2007 <- gapminder_sf_2007 %>%
+  filter(name != "Antarctica") %>%
+  leaflet() %>%
+  addPolygons(fillColor = ~palette_life_exp(lifeExp),
+              fillOpacity = 1,
+              color = "black",
+              weight = 1,
+              label = ~name) %>%
+  addLegend(pal = palette_life_exp,
+            values = ~lifeExp, 
+            opacity = 1,
+            title = "Gapminder: <br>Life Expectancy in 2007",
+            na.label = "No data")
+
+# htmlwidgets::saveWidget(lf_world_gapminder_2007,
+#                         "lf_world_gapminder_2007.html",
+#                         selfcontained = TRUE)
+# foo <- webshot("lf_world_gapminder_2007.html",
+#         "lf_world_gapminder_2007.png",
+#         vwidth = "1000px",
+#         vheight = "800px")
+# knitr::include_graphics("lf_world_gapminder_2007.png")
+lf_world_gapminder_2007
+```
+
+---
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Visualising sf with leaflet
+<p style='color:purple;margin-top:-40px'>SLIDE 1 OF 2</p>
+
+
+- Open the "gapminder-choropleth" RStudio project
+
+- Create a new script file called `ggplot2-choropleth.R`
+
+- Source the `data-processing.R` script as follows:
+
+```{r, eval=FALSE}
+source("data-processing.R")
+```
+
+---
+
+# leaflet basics
+
+`leaflet` visualisations are built in layers:
+
+- `leaflet()`: Creates a leaflet object
+- `addProviderTiles()`: Specifies the base maps for the visualisation<sup>1</sup>
+
+```{r, eval = FALSE}
+library("leaflet")
+leaflet() %>%
+  addProviderTiles(providers$Esri.OceanBasemap)
+```
+
+
+.footnote[
+[1] - See here for a list of basemaps: [rstudio.github.io/leaflet/basemaps](http://rstudio.github.io/leaflet/basemaps.html)
+]
+
+---
+
+# Inserting data into leaflet maps
+
+Data can be inserted into `leaflet` maps at the top-level (i.e. `leaflet(data = my_data)`).
+
+Data can be inserted into specific **layers** of the map.
+
+```{r, eval=FALSE}
+leaflet() %>%
+  addProviderTiles(providers$Esri.OceanBasemap) %>%
+  addPolygons(data = gapminder_sf_2007)
+```
+
+---
+# Accessing columns from data in leaflet
+
+Previously, we saw how `ggplot2` uses non-standard evaluation to refer to columns in `aes`:
+
+```{r, eval = FALSE}
+library("tidyverse")
+iris %>%
+  ggplot(aes(x = Petal.Width,
+             y = Sepal.Length))
+```
+
+`leaflet` uses **formulae** to access columns:
+
+```{r, eval = FALSE}
+~column.name
+```
+
+
+```{r}
+class(~column.name)
+```
+
+```{r}
+as.formula("~column.name")
+```
+
+---
+
+# Labelling layers in leaflet
+
+The `label` argument of `leaflet` layers specifies what should show when the user mouse-overs the layer.
+
+It's important that the content of the label is formatted as strings:
+
+```{r, eval = FALSE}
+gapminder_sf_2007 %>%
+  leaflet() %>%
+  addProviderTiles(providers$Esri.OceanBasemap) %>%
+  addCircleMarkers(label = ~name)
+```
+
+---
+
+# Group Coding Challenges
+
+- Add a popup to each quake
+
+- Cluster circle markers
+
+- Add a legend to the mmap
+
+- Publish the htmlwidget to RPubs.com

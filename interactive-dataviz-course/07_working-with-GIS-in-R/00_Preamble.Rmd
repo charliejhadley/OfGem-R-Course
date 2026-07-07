@@ -1,0 +1,47 @@
+---
+title: "Reproducible Data Science and Dataviz with R and the Tidyverse"
+subtitle: "Working with GIS data in R"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r, include=FALSE}
+knitr::opts_chunk$set(fig.width=10, fig.height=6, fig.path='Figs/',
+                      echo=FALSE, warning=FALSE, message=FALSE)
+```
+
+# GIS
+
+GIS is the fancy name for working with geographic data and maps.
+
+It's always worth learning how to work with GIS data in R as most folks will at some point want to visualise the geographic distribution of data/users.
+
+Because GIS data is highly specialised it requires specialised packages for processing, analysing and visualising.
+
+---
+
+# What are we going to cover?
+
+We will cover the very basics of using the `sf` package to do the following:
+
+- Import shapefiles (required to create choropleths)
+
+- Creating choropleth with ggplot2 (choropleth are "shaded area maps")
+
+- Augmenting GIS data using the tidyverse.
+
+---
+
+# What won't we cover?
+
+It's a fact that [all maps are wrong (video)](https://www.vox.com/world/2016/12/2/13817712/map-projection-mercator-globe). We're happy for you folks to get involved in debates about projections, but we're sticking out of it.
+
+For more information about projections, coordinate reference systems and World Geodetic Systems please refer to the (fairly good) Wikipedia page [https://en.wikipedia.org/wiki/World_Geodetic_System](https://en.wikipedia.org/wiki/World_Geodetic_System)

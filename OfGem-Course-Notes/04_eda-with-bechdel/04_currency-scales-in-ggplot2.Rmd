@@ -1,0 +1,125 @@
+---
+title: "Exploratory Data Analysis (EDA) with ggplot2"
+subtitle: "Currency scales in ggplot2"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+background-color: #def3f7
+
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+```
+# `r emo::ji("memo")` Task: Introducing the scales package 
+<p style='color:purple;margin-top:-40px'>You should be in the <strong>eda-basics</strong> project</p>
+
+We're going to look at using the `{scales}` package to customise our `{ggplot2}` charts.
+
+We'll look at a toy dataset first, and then look at visualising the `bechdel` dataset.
+
+1. Create a script file called `custom-scales-with-scales.R`.
+
+---
+
+# scales
+
+The `{scales}` package is used inside of the `{ggplot2}` package for building the axes, colours and other **scalings between aesthetics and data**.
+
+It's often useful to explicitly use the package to customise scales in a chart, let's demo it with a toy examples.
+
+At the top of your script file, load these packages:
+
+```{r}
+library("tidyverse")
+library("scales")
+```
+
+
+---
+
+# Dummy data with tibble
+
+Let's create a dummy dataset using `tibble()` and `rnorm()`.
+
+```{r}
+dummy_prices_data <- tibble(
+  product_code = letters,
+  base_cost = rnorm(26, mean = 1e5, sd = 1e4),
+  selling_price = rnorm(26, mean = 1e6, sd = 1e4)
+)
+```
+
+It's recommended to always use `tibble()` instead of `data.frame()` if you're working with the `{tidyverse}`.
+
+---
+class: bigger-slide
+### Scatter plot the data
+
+What's the code we write to make a scatterplot?
+
+--
+
+```{r, out.width="350px"}
+dummy_prices_data %>%
+  ggplot(aes(x = base_cost,
+             y = selling_price)) +
+  geom_point()
+```
+
+---
+
+# dollar vs dollar_format()
+
+The `{scales}` package contains pairs of functions, e.g. `number_bytes()` and `number_bytes_format()`.
+
+The first function is used for formatting a single/vector of numbers:
+
+```{r}
+dollar(c(1.21e6, 0.12e6), prefix = "£", scale = 1e-6, suffix = "M")
+```
+
+The `*_format()` version of the function returns a function, designed for use in `{ggplot2}`
+
+```{r}
+dollar_format(prefix = "£")
+```
+
+---
+class:bigger-slide
+# scale\_\*_continuous and dollar_format
+
+We can use the `scales::*_format()` functions in `{ggplot2}` by specifying them as the `label` argument of the appropriate `ggplot2::scale_*_*()` function:
+
+```{r, eval=FALSE}
+dummy_prices_data %>%
+  ggplot(aes(x = base_cost,
+             y = selling_price)) +
+  geom_point() +
+  scale_x_continuous(labels = dollar_format(prefix = "£",
+                                            scale = 1e-6, 
+                                            suffix = "M")) +
+  scale_y_continuous(labels = dollar_format(prefix = "£",
+                                            scale = 1e-6, 
+                                            suffix = "M"))
+
+```
+
+
+
+
+
+
+
+

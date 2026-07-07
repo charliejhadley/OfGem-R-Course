@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+  <head>
+    <title>ggplot2 Extensions</title>
+    <meta charset="utf-8" />
+    <meta name="author" content="Charlie Joey Hadley" />
+    <script src="libs/header-attrs-2.11/header-attrs.js"></script>
+    <link rel="stylesheet" href="www/default.css" type="text/css" />
+    <link rel="stylesheet" href="www/default-fonts.css" type="text/css" />
+    <link rel="stylesheet" href="www/visible-data-style.css" type="text/css" />
+  </head>
+  <body>
+    <textarea id="source">
+class: center, middle, inverse, title-slide
+
+# ggplot2 Extensions
+## Select official extensions
+### Charlie Joey Hadley
+
+---
+
+
+# Selected official extensions
+
+We'll quickly cover some of the official `{ggplot2}` extension packages that help demonstrate what can be done with `{ggplot2}`.
+
+---
+
+## GIFs for telling stories (I)
+
+.pull-left[
+For several months in 2019 the dataviz/data science community was awash with racing bar charts.
+
+They were excellent story telling devices allowing readers to understand how complex data changed over time.
+
+]
+
+.pull-right[
+&lt;blockquote class="twitter-tweet"&gt;&lt;p lang="en" dir="ltr"&gt;New project:&lt;br&gt; &lt;br&gt;A “Bar Chart Race” animation showing the changing ranks of the 10 biggest cities in the world since 1500.&lt;br&gt;&lt;br&gt;Fascinating to watch giant cities vanish after falling in conquests, and amazing that three UK cities were in the top 8 in the late 1800s. &lt;a href="https://t.co/KglMZbYobr"&gt;pic.twitter.com/KglMZbYobr&lt;/a&gt;&lt;/p&gt;&amp;mdash; John Burn-Murdoch (@jburnmurdoch) &lt;a href="https://twitter.com/jburnmurdoch/status/1107552367795412992?ref_src=twsrc%5Etfw"&gt;March 18, 2019&lt;/a&gt;&lt;/blockquote&gt; &lt;script async src="https://platform.twitter.com/widgets.js" charset="utf-8"&gt;&lt;/script&gt;
+]
+
+---
+
+## GIFs for telling stories (II)
+
+.pull-left[
+Several years before in 2016 another dataviz GIF went viral.
+
+It's an extremely striking presentation of how global temperatures are spiralling higher - and that we need to act now on Climate Change.
+]
+
+.pull-right[
+&lt;blockquote class="twitter-tweet"&gt;&lt;p lang="en" dir="ltr"&gt;Spiralling global temperatures (1850-2018) &lt;a href="https://t.co/e97ArL7FQS"&gt;pic.twitter.com/e97ArL7FQS&lt;/a&gt;&lt;/p&gt;&amp;mdash; Ed Hawkins (@ed_hawkins) &lt;a href="https://twitter.com/ed_hawkins/status/1126412870554673154?ref_src=twsrc%5Etfw"&gt;May 9, 2019&lt;/a&gt;&lt;/blockquote&gt; &lt;script async src="https://platform.twitter.com/widgets.js" charset="utf-8"&gt;&lt;/script&gt;
+]
+
+---
+
+## GIFs with {gganimate} (I)
+
+.pull-left[
+&lt;center&gt;&lt;b&gt;2016 - 2019&lt;/b&gt;&lt;/center&gt;
+
+[David Robinson](https://twitter.com/drob) maintained a GitHb-hosted package that allowed a range of `{ggplot2}` charts to be animated.
+
+It was not in wide circulation.
+]
+
+.pull-right[
+&lt;center&gt;&lt;b&gt;2019 onwards&lt;/b&gt;&lt;/center&gt;
+
+[Thomas Lin Pedersen](https://twitter.com/thomasp85) completely overhauled the `{gganimate}` package and it finally arrived on CRAN.
+
+Thomas' incredible useR! 2018 talk introduces the new consistent grammar of animation now available in the package.
+
+&lt;iframe width="100%" src="https://www.youtube.com/embed/21ZWDrTukEs" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen&gt;&lt;/iframe&gt;
+
+]
+
+.footnote[
+Here's a [blogpost](https://www.data-imaginist.com/2019/gganimate-has-transitioned-to-a-state-of-release/) if you don't want to watch a video.
+]
+
+---
+
+## GIFs with {gganimate} (II)
+
+.pull-left[
+I highly recommend looking through examples of {gganimate} GIFs on Twitter.
+]
+
+.pull-right[
+&lt;blockquote class="twitter-tweet"&gt;&lt;p lang="en" dir="ltr"&gt;My new tutorial on &lt;a href="https://twitter.com/flowingdata?ref_src=twsrc%5Etfw"&gt;@flowingdata&lt;/a&gt;: How to make walking histograms in &lt;a href="https://twitter.com/hashtag/Rstats?src=hash&amp;amp;ref_src=twsrc%5Etfw"&gt;#Rstats&lt;/a&gt;, with &lt;a href="https://twitter.com/hashtag/ggplot2?src=hash&amp;amp;ref_src=twsrc%5Etfw"&gt;#ggplot2&lt;/a&gt; and &lt;a href="https://twitter.com/thomasp85?ref_src=twsrc%5Etfw"&gt;@thomasp85&lt;/a&gt;&amp;#39;s great gganimate package &lt;a href="https://t.co/DC7OnxyzCc"&gt;https://t.co/DC7OnxyzCc&lt;/a&gt; &lt;a href="https://t.co/yuXiOitCBq"&gt;pic.twitter.com/yuXiOitCBq&lt;/a&gt;&lt;/p&gt;&amp;mdash; Maarten Lambrechts (@maartenzam) &lt;a href="https://twitter.com/maartenzam/status/1260660979660140544?ref_src=twsrc%5Etfw"&gt;May 13, 2020&lt;/a&gt;&lt;/blockquote&gt; &lt;script async src="https://platform.twitter.com/widgets.js" charset="utf-8"&gt;&lt;/script&gt;
+]
+
+---
+
+### ggraph for graph / networks (I)
+
+
+
+
+The `{tidygraph}` package allows us to create tidy graph objects:
+
+
+```r
+employee_survey_graph
+```
+
+```
+## # A tbl_graph: 4 nodes and 7 edges
+## #
+## # A directed multigraph with 1 component
+## #
+## # Node Data: 4 × 3 (active)
+##      id name    contractor
+##   &lt;dbl&gt; &lt;chr&gt;   &lt;lgl&gt;     
+## 1     1 Jo      TRUE      
+## 2     2 Charlie FALSE     
+## 3     3 Jude    TRUE      
+## 4     4 Leslie  FALSE     
+## #
+## # Edge Data: 7 × 3
+##    from    to type        
+##   &lt;int&gt; &lt;int&gt; &lt;chr&gt;       
+## 1     1     2 friend      
+## 2     2     1 acquaintance
+## 3     3     4 friend      
+## # … with 4 more rows
+```
+
+---
+
+### ggraph for graph / networks (II)
+
+The `{ggraph}` package provides a [full grammar of graphics for graph](https://ggraph.data-imaginist.com/):
+
+![](02_selected-official-extensions_files/figure-html/unnamed-chunk-3-1.png)&lt;!-- --&gt;
+
+
+---
+
+## {ggrepel}
+
+
+```r
+library("ggrepel")
+
+mtcars %&gt;% 
+  ggplot(aes(wt, mpg, label = rownames(mtcars), 
+             colour = factor(cyl))) +
+  geom_point() +
+  geom_label_repel(aes(fill = factor(cyl)), 
+                   colour="white", segment.colour = "black")
+```
+
+```
+## Warning: ggrepel: 1 unlabeled data points (too many overlaps). Consider
+## increasing max.overlaps
+```
+
+.pull-left[
+
+{ggrepel} massively simplifies the labelling of geoms with clever overlap dodging.
+
+However, as of late 2020 your best bet for labelling `{sf}` objects is to use `ggplot2::geom_sf_label()`
+
+]
+
+.pull-right[
+
+```
+## Warning: ggrepel: 4 unlabeled data points (too many overlaps). Consider
+## increasing max.overlaps
+```
+
+![](02_selected-official-extensions_files/figure-html/unnamed-chunk-4-1.png)&lt;!-- --&gt;
+
+]
+
+
+
+
+
+    </textarea>
+<style data-target="print-only">@media screen {.remark-slide-container{display:block;}.remark-slide-scaler{box-shadow:none;}}</style>
+<script src="https://remarkjs.com/downloads/remark-latest.min.js"></script>
+<script src="https://platform.twitter.com/widgets.js"></script>
+<script>var slideshow = remark.create({
+"highlightStyle": "github",
+"highlightLines": true,
+"countIncrementalSlides": true
+});
+if (window.HTMLWidgets) slideshow.on('afterShowSlide', function (slide) {
+  window.dispatchEvent(new Event('resize'));
+});
+(function(d) {
+  var s = d.createElement("style"), r = d.querySelector(".remark-slide-scaler");
+  if (!r) return;
+  s.type = "text/css"; s.innerHTML = "@page {size: " + r.style.width + " " + r.style.height +"; }";
+  d.head.appendChild(s);
+})(document);
+
+(function(d) {
+  var el = d.getElementsByClassName("remark-slides-area");
+  if (!el) return;
+  var slide, slides = slideshow.getSlides(), els = el[0].children;
+  for (var i = 1; i < slides.length; i++) {
+    slide = slides[i];
+    if (slide.properties.continued === "true" || slide.properties.count === "false") {
+      els[i - 1].className += ' has-continuation';
+    }
+  }
+  var s = d.createElement("style");
+  s.type = "text/css"; s.innerHTML = "@media print { .has-continuation { display: none; } }";
+  d.head.appendChild(s);
+})(document);
+// delete the temporary CSS (for displaying all slides initially) when the user
+// starts to view slides
+(function() {
+  var deleted = false;
+  slideshow.on('beforeShowSlide', function(slide) {
+    if (deleted) return;
+    var sheets = document.styleSheets, node;
+    for (var i = 0; i < sheets.length; i++) {
+      node = sheets[i].ownerNode;
+      if (node.dataset["target"] !== "print-only") continue;
+      node.parentNode.removeChild(node);
+    }
+    deleted = true;
+  });
+})();
+(function() {
+  "use strict"
+  // Replace <script> tags in slides area to make them executable
+  var scripts = document.querySelectorAll(
+    '.remark-slides-area .remark-slide-container script'
+  );
+  if (!scripts.length) return;
+  for (var i = 0; i < scripts.length; i++) {
+    var s = document.createElement('script');
+    var code = document.createTextNode(scripts[i].textContent);
+    s.appendChild(code);
+    var scriptAttrs = scripts[i].attributes;
+    for (var j = 0; j < scriptAttrs.length; j++) {
+      s.setAttribute(scriptAttrs[j].name, scriptAttrs[j].value);
+    }
+    scripts[i].parentElement.replaceChild(s, scripts[i]);
+  }
+})();
+(function() {
+  var links = document.getElementsByTagName('a');
+  for (var i = 0; i < links.length; i++) {
+    if (/^(https?:)?\/\//.test(links[i].getAttribute('href'))) {
+      links[i].target = '_blank';
+    }
+  }
+})();
+// adds .remark-code-has-line-highlighted class to <pre> parent elements
+// of code chunks containing highlighted lines with class .remark-code-line-highlighted
+(function(d) {
+  const hlines = d.querySelectorAll('.remark-code-line-highlighted');
+  const preParents = [];
+  const findPreParent = function(line, p = 0) {
+    if (p > 1) return null; // traverse up no further than grandparent
+    const el = line.parentElement;
+    return el.tagName === "PRE" ? el : findPreParent(el, ++p);
+  };
+
+  for (let line of hlines) {
+    let pre = findPreParent(line);
+    if (pre && !preParents.includes(pre)) preParents.push(pre);
+  }
+  preParents.forEach(p => p.classList.add("remark-code-has-line-highlighted"));
+})(document);</script>
+
+<script>
+slideshow._releaseMath = function(el) {
+  var i, text, code, codes = el.getElementsByTagName('code');
+  for (i = 0; i < codes.length;) {
+    code = codes[i];
+    if (code.parentNode.tagName !== 'PRE' && code.childElementCount === 0) {
+      text = code.textContent;
+      if (/^\\\((.|\s)+\\\)$/.test(text) || /^\\\[(.|\s)+\\\]$/.test(text) ||
+          /^\$\$(.|\s)+\$\$$/.test(text) ||
+          /^\\begin\{([^}]+)\}(.|\s)+\\end\{[^}]+\}$/.test(text)) {
+        code.outerHTML = code.innerHTML;  // remove <code></code>
+        continue;
+      }
+    }
+    i++;
+  }
+};
+slideshow._releaseMath(document);
+</script>
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+(function () {
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src  = 'https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-MML-AM_CHTML';
+  if (location.protocol !== 'file:' && /^https?:/.test(script.src))
+    script.src  = script.src.replace(/^https?:/, '');
+  document.getElementsByTagName('head')[0].appendChild(script);
+})();
+</script>
+  </body>
+</html>

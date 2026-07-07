@@ -1,0 +1,89 @@
+---
+title: "ggplot2 choropleth"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlight: haddock
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+# ggplot2 and sf
+
+Recently `ggplot2` gained support for directly visualising `sf` objects, via `geom_sf()`.
+
+For demonstration purposes, let us visualise our `gapminder_sf_2007` dataset.
+
+---
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Visualising sf with ggplot2
+<p style='color:purple;margin-top:-40px'>SLIDE 1 OF 2</p>
+
+- Open the "gapminder-choropleth" RStudio project
+
+- Create a new script file called `ggplot2-choropleth.R`
+
+- Source the `data-processing.R` script as follows:
+
+```{r, eval=FALSE}
+source("data-processing.R")
+```
+
+---
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Visualising sf with ggplot2
+<p style='color:purple;margin-top:-40px'>SLIDE 2 OF 2</p>
+
+- Create the following chart on your machines, and let's together explore improvements
+
+```{r, eval=FALSE}
+gapminder_sf_2007 %>%
+  ggplot() +
+  geom_sf(aes(fill = lifeExp))
+```
+
+<img src='images/ggplot2-choropleth.png'></img>
+
+```{r, echo=FALSE, out.height='300px', out.width='200px', include=FALSE}
+library("tidyverse")
+library("rnaturalearthdata")
+library("gapminder")
+library("sf")
+library("countrycode")
+
+world_sf <- countries110 %>%
+  st_as_sf()
+colnames(world_sf) <- tolower(colnames(world_sf))
+
+gapminder_2007 <- gapminder %>%
+  filter(year == 2007)
+
+gapminder_2007 <- gapminder_2007 %>%
+  mutate(iso3c = countrycode(country, 
+                             origin = "country.name",
+                             destination = "iso3c"))
+
+gapminder_sf_2007 <- world_sf %>%
+  left_join(gapminder_2007,
+            by = c("iso_a3" = "iso3c"))
+
+gapminder_sf_2007 %>%
+  ggplot() +
+  geom_sf(aes(fill = lifeExp)) +
+  theme(plot.background = element_rect(fill = "#def3f7"),
+        panel.border = element_blank())
+```
+
+
+

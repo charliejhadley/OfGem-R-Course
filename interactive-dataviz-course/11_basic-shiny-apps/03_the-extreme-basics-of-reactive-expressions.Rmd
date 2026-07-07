@@ -1,0 +1,132 @@
+---
+title: "The extreme basics of reactive expressions"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r, include=FALSE}
+knitr::opts_chunk$set(fig.width=10, fig.height=6, fig.path='Figs/',
+                      echo=TRUE, warning=FALSE, message=FALSE)
+```
+
+## Shiny, Reactivity and Invalidating expressions
+
+Technically, Shiny apps update via a series of reactive expressions which invalidate one another.
+
+Let's break that down into two simpler statements:
+
+1. The client can only receive updates from the server when an `output` is updated.
+
+2. The server only re-runs code when an `input` is modified, inside of a reactive expression.
+
+---
+
+## Where should we be 
+
+Please open the `the-extreme-basics-of-reactive-expressions` project.
+
+```{r, eval = FALSE}
+example-data-projects/the-extreme-basics-of-reactive-expressions
+```
+
+.pull-left[
+This is a very basic app that includes a `selectInput()` and a histogram, that at present are unconnected.
+]
+
+.pull-right[
+<img src='images/the-extreme-basics-of-reactive-expressions.gif' width="100%"/>
+]
+
+---
+
+# Introducing `hist()`
+
+- `hist()` is a useful dataviz function if you want a quick histogram.
+
+- `rnorm(10)` generates 10 random variates from a Normal Distribution, each time it is called we get new random variates.
+
+.pull-left[
+```{r, out.width="100%"}
+hist(rnorm(20))
+```
+]
+
+
+.pull-right[
+```{r, out.width="100%"}
+hist(rnorm(20))
+```
+]
+
+---
+
+## server.R
+
+Currently our server function is completely independent on our `input`.
+
+```{r, eval = FALSE}
+server <- function(input, output, session) {
+  
+  output$random_histogram <- renderPlot({
+    
+    hist(rnorm(20))
+    
+  })
+}
+```
+
+> Goal: Trigger the histogram to show new random numbers whenever the input changes.
+
+> <br>
+
+> Question: Where should we put `input$favourite_movie_franchise`?
+
+---
+
+## Always use {} in the first argument of render*()
+
+This is why you're recommended to always type `renderPlot({})`, this allows multiple things to be done at once.
+
+```{r, eval = FALSE}
+server <- function(input, output, session) {
+  
+  output$random_histogram <- renderPlot({
+    input$favourite_movie_franchise
+    hist(rnorm(20))
+    
+  })
+}
+```
+
+---
+
+## Reactive expressions
+
+There are many different ways to create reactive expressions, including;
+
+`render*Plot()`, `observeEvent()`, `eventReactive()`, `reactiveValues()`, `update*Input()`
+
+Reactive expressions work as follows:
+
+1. They watch for changes to any `input` variables mentioned inside of them.
+
+1. They invalidate themselves and re-evalute the expression.
+
+1. Any `output` variables that have been invalidated will be re-rendered and sent to the client.
+
+
+
+
+
+
+
+
+

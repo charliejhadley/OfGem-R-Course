@@ -1,0 +1,90 @@
+---
+title: "RStudio and the tidyverse"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+# What is the tidyverse?
+
+The tidyverse is a collection of packages designed and maintained by RStudio.
+
+.pull-left[
+The tidyverse includes tools for importing, wrangling, cleaning, modelling and visualising data.
+
+It's the backbone of the incredible [R for Data Science](http://r4ds.had.co.nz) book, which is free to read online.
+]
+
+.pull-right[
+<center>
+<img src='images/r4ds-cover.png' height='205px'></img>
+<center>
+]
+
+<br>
+
+By using the tidyverse you will have a consistent approach to doing data science with R.
+
+---
+
+# Why use the tidyverse (in this course)?
+
+The tidyverse **simplifies** many common data science tasks, and provides a guide to solve complex problems thanks to its opinionated nature<sup>1</sup>.
+
+The tidyverse is designed to be **efficient and scalable** to mid-size problems, with built-in tools for connecting to databases.
+
+The tidyverse is based on the concept of [**tidy data**](http://10.18637/jss.v059.i10) which has been implemented in many other packages, including; `{tidytext}`, `{tidygraph}`, `{tsibble}` and `{fable}`.
+
+<hr>
+
+The tidyverse is not designed to work wih above "fairly large" datasets. 
+
+If you are working with datasets of >1Gb, investigate parallelisation with `{future}` and/or consider using [`{data.table}`](https://h2oai.github.io/db-benchmark/).
+
+
+
+.footnote[
+[1] The [tidyverse.org](http://tidyverse.org) site self-describes the tidyverse as "an opinionated collection of R packages" 
+]
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: Install `{tidyverse}`
+
+There are currently over `r length(tidyverse::tidyverse_packages())` packages in the tidyverse, it's a pain installing each of them separarely.
+
+- Run `install.packages("tidyverse")` in the console
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: Load the `{tidyverse}`
+
+The core tidyverse packages should be loaded with the following code:
+
+```{r message=TRUE, warning=TRUE, results='markup'}
+library("tidyverse")
+```
+
+This does not load all of the packages from the tidyverse, for instance the `{lubridate}` package needs to be loaded separately.
+
+```{r message=FALSE, warning=FALSE}
+library("lubridate")
+ymd("2012-02-01") - ymd("2011-06-05")
+```
+
+

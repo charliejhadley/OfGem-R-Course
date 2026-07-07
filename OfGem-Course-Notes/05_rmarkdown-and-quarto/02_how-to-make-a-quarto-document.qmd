@@ -1,0 +1,148 @@
+---
+title: "How to make a Quarto document"
+subtitle: ""
+author: "<large>Charlotte Hadley</large>"
+format: 
+  revealjs:
+    theme: "css/lecture-styles.scss"
+    slide-number: "c/t"
+cache: true
+echo: true
+freeze: true
+self-contained: true
+editor: 
+  render-on-save: true
+---
+
+## You need Quarto CLI installed
+
+Because Quarto is designed to be cross-platform and language agnostic it's been built as a CLI (command line interface) that's available from <https://quarto.org/docs/get-started/>.
+
+<br>
+
+It's more convenient within RStudio to use the {quarto} package, so please also install that:
+
+```{r}
+#| eval: false
+#| echo: true
+install.packages("quarto")
+```
+
+------------------------------------------------------------------------
+
+## Create a new quarto doc
+
+You've got two options:
+
+::: columns
+::: {.column width="48%"}
+The menu bar:
+
+![](images/__quarto-menubar.jpg)
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+Bring up the Command Palette with Cmd+Shift+P / Ctrl+Shift+P and type Quarto
+
+![](images/__command-palette.jpg)
+:::
+:::
+
+::: fragment
+Both of these will give you the new Quarto document dialog. I recommend you just hit **Create** and ignore all the options
+
+<center>![](images/__new-quarto-doc-dialog.jpg){width="400"}</center>
+:::
+
+------------------------------------------------------------------------
+
+#  {background-image="images/__quarto-annotated.jpg" background-size="contain"}
+
+------------------------------------------------------------------------
+
+## Rendering output
+
+When you're ready output your document you'll want to do one of two things:
+
+
+
+::: columns
+::: {.column width="48%"}
+
+Hit render everytime.
+
+![](images/__quarto-render-button.jpg)
+
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+In the **terminal** - not the *console* run this... and get a live preview.
+
+```{r}
+#| eval: false
+quarto preview name-of-your-file.qmd
+```
+
+:::
+:::
+
+------------------------------------------------------------------------
+
+## Parameterised reports
+
+This is where things get really interesting and poweful.
+
+We can craft a report that will take parameters at run-time.
+
+::: columns
+::: {.column width="48%"}
+
+```{r}
+#| eval: false
+#| echo: true
+---
+format: html
+params:
+  loan_type: "PT Loan"
+  loan_earliest_year: 2012
+  loan_latest_year: 2017
+title: "Report on `r params$loan_type` between `r params$loan_earliest_year` and `r params$loan_latest_year`"
+---
+
+There were a total of `r nrow(data_report_loans)` loans of type `r params$loan_type` between `r params$loan_earliest_year` and `r params$loan_latest_year`.
+```
+
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+
+I made a toy example of this for you.
+
+:::
+:::
+
+------------------------------------------------------------------------
+
+## Crafting your own Quarto format
+
+Weirdly, new formats are **extensions** in Quarto. 
+
+Extensions are written in Lua. Depending on how simple your format is, you might not need to actually learn any real Lua.
+
+<hr>
+
+There's a nice overview here of how extensions work: https://www.cynthiahqy.com/posts/quarto-extensions-explainer/
+
+Meghan Hall has a great tutorial here: https://meghan.rbind.io/blog/2022-07-12-making-slides-in-quarto-with-revealjs/
+
+
+

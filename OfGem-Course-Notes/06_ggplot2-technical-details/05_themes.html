@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+  <head>
+    <title>ggplot2 Technical Details</title>
+    <meta charset="utf-8" />
+    <meta name="author" content="Charlie Joey Hadley" />
+    <script src="libs/header-attrs-2.11/header-attrs.js"></script>
+    <link rel="stylesheet" href="www/default.css" type="text/css" />
+    <link rel="stylesheet" href="www/default-fonts.css" type="text/css" />
+    <link rel="stylesheet" href="www/visible-data-style.css" type="text/css" />
+  </head>
+  <body>
+    <textarea id="source">
+class: center, middle, inverse, title-slide
+
+# ggplot2 Technical Details
+## Themes
+### Charlie Joey Hadley
+
+---
+
+
+
+# Where do themes fit into ggplot2?
+
+- aes() 
+
+  - Maps data columns to your charts coordinate system/aesthetics.
+
+--
+
+- geom_*()
+
+  - Uses aes() to draw things in your charts.
+
+--
+
+- scale_*()
+
+  - Modifies how aesthetics mappings appear in your chart.
+
+--
+
+- annotate()
+
+  - Allows individual geoms to be added on top of a chart
+
+--
+
+- guides() and guide_*()
+
+  - Allows customisation of guides (legends)
+
+--
+
+- theme() and theme_*() 
+
+  - ... covers everything else (but can also contain additional `scale_*()` functions)
+
+---
+
+## Built-in themes
+
+There are several themes built into `{ggplot2}` - the default is called `theme_gray()`. We can affect a number of `base` properties of these themes:
+
+.pull-left[
+
+```r
+gg_quakes &lt;- quakes %&gt;% 
+  ggplot(aes(x = long,
+             y = lat)) +
+  geom_point()
+gg_quakes +
+  theme_grey(
+    base_size = 30)
+```
+
+
+```r
+gg_quakes +
+  theme_bw(
+    base_size = 30,
+    base_family = "Courier",
+    base_line_size = 30 / 11)
+```
+]
+
+.pull-right[
+&lt;img src="05_themes_files/figure-html/unnamed-chunk-2-1.png" height="200px" /&gt;
+
+&lt;img src="05_themes_files/figure-html/unnamed-chunk-3-1.png" height="200px" /&gt;
+]
+
+---
+
+## Changing theme components
+
+The easiest way to figure out which theme element you need to change is by using RStudio's argument autocompletion:
+
+&lt;img src='images/theme-autocompletion.gif'/&gt;
+
+---
+
+## Four types of theme elements
+
+| Element function | What does it do? |
+| :-- | :-- |
+| element_text() | Affects text, including: font, size, colour.&lt;br&gt;&lt;br&gt;Example uses: axes labels, titles, guide text.&lt;br&gt;&lt;br&gt; |
+| element_line() | Affects lines, including: thickness, length, colour.&lt;br&gt;&lt;br&gt;Example uses: axes ticks, grid lines.&lt;br&gt;&lt;br&gt; |
+| element_rect() | Affects rectangles, including: thickness, fill and colour.&lt;br&gt;&lt;br&gt;Example uses: plot border, panel border.&lt;br&gt;&lt;br&gt; |
+| element_blank() | Removes an element from a chart, for instance axes ticks. |
+
+---
+
+## Building a custom theme
+
+You have two choices:
+
+- try and find a theme close to what you want and iterate from there
+
+- use `ggthemes::theme_foundation()` and build your theme from scratch
+
+
+```r
+theme_visible_data &lt;- function(base_size = 12){
+  
+  theme_foundation(base_size = base_size) +
+    theme(axis.ticks = element_line(size = 5), 
+          panel.grid.minor = element_blank(),
+          panel.grid.major = element_line(colour = "gray"))
+  
+}
+```
+
+---
+
+## Themes don't provide new colour schemes
+
+If you're building your own theme it's more than likely you'll want to specify a custom colour palette as well.
+
+To do *that* you'll need to build a custom `scale_*()` function.
+
+Covering this in detail is outside the scope of this course. For a complete tutorial please consult [Garrick Aden‑Buie's blogpost on the subject](https://www.garrickadenbuie.com/blog/custom-discrete-color-scales-for-ggplot2/).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </textarea>
+<style data-target="print-only">@media screen {.remark-slide-container{display:block;}.remark-slide-scaler{box-shadow:none;}}</style>
+<script src="https://remarkjs.com/downloads/remark-latest.min.js"></script>
+<script src="https://platform.twitter.com/widgets.js"></script>
+<script>var slideshow = remark.create({
+"highlightStyle": "github",
+"highlightLines": true,
+"countIncrementalSlides": true
+});
+if (window.HTMLWidgets) slideshow.on('afterShowSlide', function (slide) {
+  window.dispatchEvent(new Event('resize'));
+});
+(function(d) {
+  var s = d.createElement("style"), r = d.querySelector(".remark-slide-scaler");
+  if (!r) return;
+  s.type = "text/css"; s.innerHTML = "@page {size: " + r.style.width + " " + r.style.height +"; }";
+  d.head.appendChild(s);
+})(document);
+
+(function(d) {
+  var el = d.getElementsByClassName("remark-slides-area");
+  if (!el) return;
+  var slide, slides = slideshow.getSlides(), els = el[0].children;
+  for (var i = 1; i < slides.length; i++) {
+    slide = slides[i];
+    if (slide.properties.continued === "true" || slide.properties.count === "false") {
+      els[i - 1].className += ' has-continuation';
+    }
+  }
+  var s = d.createElement("style");
+  s.type = "text/css"; s.innerHTML = "@media print { .has-continuation { display: none; } }";
+  d.head.appendChild(s);
+})(document);
+// delete the temporary CSS (for displaying all slides initially) when the user
+// starts to view slides
+(function() {
+  var deleted = false;
+  slideshow.on('beforeShowSlide', function(slide) {
+    if (deleted) return;
+    var sheets = document.styleSheets, node;
+    for (var i = 0; i < sheets.length; i++) {
+      node = sheets[i].ownerNode;
+      if (node.dataset["target"] !== "print-only") continue;
+      node.parentNode.removeChild(node);
+    }
+    deleted = true;
+  });
+})();
+(function() {
+  "use strict"
+  // Replace <script> tags in slides area to make them executable
+  var scripts = document.querySelectorAll(
+    '.remark-slides-area .remark-slide-container script'
+  );
+  if (!scripts.length) return;
+  for (var i = 0; i < scripts.length; i++) {
+    var s = document.createElement('script');
+    var code = document.createTextNode(scripts[i].textContent);
+    s.appendChild(code);
+    var scriptAttrs = scripts[i].attributes;
+    for (var j = 0; j < scriptAttrs.length; j++) {
+      s.setAttribute(scriptAttrs[j].name, scriptAttrs[j].value);
+    }
+    scripts[i].parentElement.replaceChild(s, scripts[i]);
+  }
+})();
+(function() {
+  var links = document.getElementsByTagName('a');
+  for (var i = 0; i < links.length; i++) {
+    if (/^(https?:)?\/\//.test(links[i].getAttribute('href'))) {
+      links[i].target = '_blank';
+    }
+  }
+})();
+// adds .remark-code-has-line-highlighted class to <pre> parent elements
+// of code chunks containing highlighted lines with class .remark-code-line-highlighted
+(function(d) {
+  const hlines = d.querySelectorAll('.remark-code-line-highlighted');
+  const preParents = [];
+  const findPreParent = function(line, p = 0) {
+    if (p > 1) return null; // traverse up no further than grandparent
+    const el = line.parentElement;
+    return el.tagName === "PRE" ? el : findPreParent(el, ++p);
+  };
+
+  for (let line of hlines) {
+    let pre = findPreParent(line);
+    if (pre && !preParents.includes(pre)) preParents.push(pre);
+  }
+  preParents.forEach(p => p.classList.add("remark-code-has-line-highlighted"));
+})(document);</script>
+
+<script>
+slideshow._releaseMath = function(el) {
+  var i, text, code, codes = el.getElementsByTagName('code');
+  for (i = 0; i < codes.length;) {
+    code = codes[i];
+    if (code.parentNode.tagName !== 'PRE' && code.childElementCount === 0) {
+      text = code.textContent;
+      if (/^\\\((.|\s)+\\\)$/.test(text) || /^\\\[(.|\s)+\\\]$/.test(text) ||
+          /^\$\$(.|\s)+\$\$$/.test(text) ||
+          /^\\begin\{([^}]+)\}(.|\s)+\\end\{[^}]+\}$/.test(text)) {
+        code.outerHTML = code.innerHTML;  // remove <code></code>
+        continue;
+      }
+    }
+    i++;
+  }
+};
+slideshow._releaseMath(document);
+</script>
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+(function () {
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src  = 'https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-MML-AM_CHTML';
+  if (location.protocol !== 'file:' && /^https?:/.test(script.src))
+    script.src  = script.src.replace(/^https?:/, '');
+  document.getElementsByTagName('head')[0].appendChild(script);
+})();
+</script>
+  </body>
+</html>

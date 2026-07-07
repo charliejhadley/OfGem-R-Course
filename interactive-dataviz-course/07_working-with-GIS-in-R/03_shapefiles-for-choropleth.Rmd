@@ -1,0 +1,74 @@
+---
+title: "shapefiles for choropleth"
+author: "Martin John Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+
+# Shapefiles
+
+Shapefiles are GIS datasets defining geographic regions, i.e. country borders.
+
+There are two shapefile formats that you will come across:
+
+.pull-left[
+**ESRI Shapefiles**
+- Older format
+- Most data you'll find will be ESRI
+- Data spread over multiple files
+- Requires effort to parse by eye what you have
+]
+
+.pull-right[
+**GeoJSON**
+- New format
+- Not very widespread
+- Data stored inn one file
+- Easy to parse data by eye
+- Designed for the web
+]
+
+---
+
+# ESRI Shapefile example
+
+There's an example of ESRI shapefiles in the course materials:
+
+```{r, echo=TRUE,eval=FALSE}
+/example-data-projects/choropleth-from-esri-shapefiles
+```
+
+Please make sure you've opened this project by double-clicking on the .Rproj file in this directory.
+
+---
+
+# Importing ESRI shapefiles with sf
+
+This project contains country borders from [http://www.naturalearthdata.com](http://www.naturalearthdata.com), obtained via the `data/obtain-world-shapefiles.R` script.
+
+Create a new script called `shapefiles-with-sf.R` and use `read_sf` to import the data:
+
+```{r message=FALSE, warning=FALSE}
+library("sf")
+world_shapefiles <- read_sf("data/world-shape-files")
+world_shapefiles
+```
+
+---
+
+# Don't use st_read
+
+`read_sf` has the sensible default of creating an sf-tibble.
+
+`st_read` instead creates a sf-data.frame, which is less compatible with the tidyverse workflow.
+
+Unfortunately, much of the documentation and examples of `sf` use `st_read` :/

@@ -1,0 +1,251 @@
+---
+title: "Working with GIS data in R"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlight: haddock
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+# What we'll cover
+
+- "What is GIS"
+
+- "Choosing your GIS packages"
+
+- "Working with sf objects"
+
+---
+class: center, middle, inverse
+<!------------------------------------ NEW CHAPTER -------------------------->
+
+# GIS (Geospatial Information Systems)
+
+---
+
+# GIS
+
+GIS is the fancy name for working with geographic data and maps.
+
+It's always worth learning how to work with GIS data in R as most folks will at some point want to visualise the geographic distribution of data/users.
+
+Because GIS data is highly specialised it requires specialised packages for processing, analysing and visualising.
+
+---
+
+# What are we going to cover?
+
+We will cover the very basics of using the `sf` package to do the following:
+
+- Import shapefiles (required to create choropleths)
+
+- Creating choropleth with ggplot2 (choropleth are "shaded area maps")
+
+- Augmenting GIS data using the tidyverse.
+
+---
+
+# What won't we cover?
+
+It's a fact that [all maps are wrong (video)](https://www.vox.com/world/2016/12/2/13817712/map-projection-mercator-globe). We're happy for you folks to get involved in debates about projections, but we're sticking out of it.
+
+For more information about projections, coordinate reference systems and World Geodetic Systems please refer to the (fairly good) Wikipedia page [https://en.wikipedia.org/wiki/World_Geodetic_System](https://en.wikipedia.org/wiki/World_Geodetic_System)
+
+---
+class: center, middle, inverse
+<!------------------------------------ NEW CHAPTER -------------------------->
+
+# Choosing your GIS packages
+
+---
+
+## rgdal, sp and sf
+
+If you've done GIS with R over the last few years, it's more than likely you've used a combination of the `rgdal` and `sp` packages.
+
+It's highly recommended that from now on you use the `sf` package, and if possible backport your code to `sf`.
+
+---
+
+## Can I trust sf?
+
+`sf` is a fairly young package (first commit in 2016) that provides a unified system for working with GIS data in a tidyverse compatible workflow.
+
+`sf` development was initiated and funded by the R Consortium - we can put faith in it being the future of GIS in R.
+
+Here's the sf website: [https://r-spatial.github.io/sf/](https://r-spatial.github.io/sf/)
+
+---
+
+## What can sf do?
+
+- `sf` can easily convert to/from `sp` and other popular GIS and R data formats
+- `sf` simplifies importing GIS datasets compared to both `sp` and `rgdal`
+- `sf` has built-in tools for geometric calculations (union, intersect, area, great circles, etc)
+- `sf` data structures can be easily visualised with `ggplot2`
+
+
+- Support for spatial databases is currently under development.
+
+---
+
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Install sf
+
+
+Installing `sf` is *usually* very simple, as always type the following in the console:
+
+```{r, eval = FALSE}
+install.packages("sf")
+```
+
+You **need** `RTools` installed on Windows - if you haven't already done so download them from here [https://cran.r-project.org/bin/windows/Rtools/](https://cran.r-project.org/bin/windows/Rtools/).
+
+There are additional instructions for other Operating Systems here - [https://github.com/r-spatial/sf#installing](https://github.com/r-spatial/sf#installing)
+
+---
+
+## A final word
+
+Unfortunately, most of the questions/answers on StackExchange about GIS with R will be based on `sp` and `rgdal` workflows.
+
+It's fairly simple to convert between `sp` objects and `sf`, we highly recommend that you try and re-write code to use `sf` as you'll find life much easier.
+
+There's also the opportunity to get involved in the #rstats community by providing conversions of code to `sf` :)
+
+---
+class: center, middle, inverse
+<!------------------------------------ NEW CHAPTER -------------------------->
+
+# Working with sf objects
+
+---
+
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Create sf data from data.frames
+<p style='color:purple;margin-top:-40px'>SLIDE 1 OF 4</p>
+
+We're going to demonstrate how to convert a `data.frame` (or `tibble`) into an `{sf}` object. 
+
+- Create a **new** project called "convert-tibbles-to-sf" 
+
+- Create a new script file `quakes_sf.R`
+
+---
+
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Create sf data from data.frames
+<p style='color:purple;margin-top:-40px'>SLIDE 2 OF 4</p>
+
+Load the `{sf}` and `{tidyverse}` packages:
+
+```{r eval=TRUE, message=FALSE, warning=FALSE}
+library("tidyverse")
+library("sf")
+```
+
+If `sf` has been loaded correctly, you'll see the following message:
+
+    
+    #> Linking to GEOS 3.6.1, GDAL 2.1.3, proj.4 4.9.3
+
+---
+
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Create sf data from data.frames
+<p style='color:purple;margin-top:-40px'>SLIDE 3 OF 4</p>
+
+The `quakes` datatset is part of the `{dataset}` package<sup>1</sup> and provides us the simplest example GIS dataset.
+
+The `longitude` and `latitude` columns contain the geopositions of our points, which is why we can convert the data to an `{sf}` object:
+
+```{r}
+quakes %>%
+  head()
+```
+
+.footnote[
+[1] The `{dataset}` package is part of base R and is where `mtcars`, `iris` and the other standard example datasets come from.
+]
+
+---
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Create sf data from data.frames
+<p style='color:purple;margin-top:-40px'>SLIDE 4 OF 4</p>
+
+The `st_as_sf` function converts "foreign objects" to `sf`.
+
+We **need** to tell the function which columns contain the `longitude` and `latitude` coordinates (in that order):
+
+```{r}
+quakes_sf <- quakes %>%
+  st_as_sf(coords = c("long", "lat"))
+quakes_sf
+```
+
+---
+
+## sf objects
+
+`{sf}` objects are `data.frames` (or preferably, `tibbles`) that contain an additional `geometry` column - containing all of the GIS information about that row of the data (or earthquake, in our example data) 
+
+```{r}
+class(quakes_sf)
+```
+
+```{r}
+quakes_sf$geometry
+```
+
+---
+
+## WGS and CRS
+
+GIS is a complex area of study because our data aren't spread over a flat 2D surface, but instead the complex 3D surface of the Eart.
+
+To fully represent a location on Earth, we need to specify the **World Geodetic System* (WGS) or Coordinate Reference System (CRS) our points are stored in.
+
+The current standard WGS for Earth is called WGS84, often this is instead referred to as "4326". This is the identifier WGS84 provided by the *European Petroleum Survey Group* ([EPSG](https://epsg.io/4326)).
+
+<hr>
+
+In `{sf}` we almost exclusively refer to the CRS of our data, and not the WGS.
+
+---
+
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Set the CRS for our data
+
+- Use `st_set_crs` to set the CRS:
+
+```{r}
+quakes_sf <- quakes_sf %>%
+  st_set_crs(4326)
+quakes_sf$geometry
+```
+
+- We're going to close the project and move on to choropleth.
+
+---
+
+# Closing down the project
+
+This project we've created is a useful reminder of how you can create `sf` objects that contain geographic points (or locations).
+
+We may come back to it later.

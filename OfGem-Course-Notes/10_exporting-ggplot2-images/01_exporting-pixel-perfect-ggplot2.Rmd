@@ -1,0 +1,458 @@
+---
+title: "Exporting {ggplot2} images"
+subtitle: "Exporting pixel perfect {ggplot2} charts"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("gapminder")
+library("ggforce")
+library("fivethirtyeight")
+```
+
+# Where is your {ggplot2} chart heading?
+
+When designing your `{ggplot2}` charts it is crucial to keep in mind where you want to display your output.
+
+Some options include:
+
+- Printed on a page
+
+  - Potentially a huge poster (or even wall size print).
+
+- In an RMarkdown document
+
+  - Which might end up as ea PDF, HTML, MS Word or potentially some other output format
+
+- Attached to an email as an image
+
+
+We're going to cover all 3 of these in turn.
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: Create a new project
+
+Let's create a new project called something like `exporting-ggplot2-images`.
+
+---
+
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Export a poster sized {ggplot2} chart
+
+1. Create a new script called `printing-big-posters.R`
+
+1. Load the following packages
+
+```{r}
+library("tidyverse")
+library("fivethirtyeight")
+library("ggforce")
+```
+
+---
+
+## Annotating charts with {ggforce}
+
+The `{ggforce}` provides several very powerful tools for annotating/improving `{ggplot2}` charts.
+
+```{r plot-bechdel-0-75-billion, fig.show='hide'}
+gg_bechdel_0_75_billions <- bechdel %>% 
+  filter(complete.cases(.)) %>% 
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013)) +
+  geom_point(aes(colour = binary)) +
+  geom_mark_rect(
+    aes(filter = domgross_2013 > 7.5e8, 
+        description = "Movies that made more than $0.75 Billion")
+  ) +
+  labs(x = "Budget (2013 $)",
+       y = "Domestic gross (2013 $)") +
+  scale_color_brewer(palette = "Dark2") +
+  # scale_y_continuous(expand = expansion(mult = c(0, 0),
+  #                                       add = c(1e7, 7e7))) +
+  NULL
+gg_bechdel_0_75_billions
+```
+
+---
+
+## Annotating charts with {ggforce}
+
+The `{ggforce}` provides several very powerful tools for annotating/improving `{ggplot2}` charts.
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, fig.dim=c(8,4), dpi=300, ref.label="plot-bechdel-0-75-billion"}
+```
+
+---
+
+## Blowing up charts for posters (I)
+
+Here's an example problem:
+
+> Our poster submission for a conference has been accepted. We need to print our poster on A0 paper (118.9 x 84.1cm)
+
+1. We want our chart to take up 1/4 of the page (29.725 x 21.025cm)
+
+1. We want readers to be able to **read** the labels - despite standing 3x further from the poster than they would a laptop screen
+
+1. We therefore need to **scale** the image by a factor of 3.
+
+<center>
+<img src='images/optical-scaling-problem.png' height='150px'/>
+</center>
+
+.footnote[
+This image is taken from [here](https://www.tidyverse.org/blog/2020/08/taking-control-of-plot-scaling/).
+]
+
+---
+
+## Blowing up charts for posters (II)
+
+This is exactly the problem that [Thomas Lin Pedersen](https://twitter.com/thomasp85) covers in detail in his [blogpost about scaling `{ggplot2}` charts](https://www.tidyverse.org/blog/2020/08/taking-control-of-plot-scaling/). 
+
+<hr>
+
+Thomas Lin Pedersen is a significant contributor to the `{ggplot2}` package and its entire ecosystem - including the awesome `{gganimate}` package for creating GIF from `{ggplot2}` charts.
+
+In Thomas' blog there's **a lot** of detail and discussion of different scaling options. I'm going to distil his advice into a simple workflow that will work for all cases where you need to print your charts...
+
+---
+
+## ggsave() for simple cases and ragg::agg_png() for everyhing else
+
+`ggplot2::ggsave()` is excellent for exporting images to attach to emails.
+
+It is not flexible enough for printing `{ggplot2}` charts, if you need to print always use this `ragg::agg_png()` workflow.
+
+---
+
+## The ragg::agg_png() workflow (I)
+
+These are all of the steps which we'll go through in detail:
+
+1. Store your `{ggplot2}` chart as an object
+
+  - We've already done this! Our object is `gg_bechdel_0_75_billions`
+
+1. Load the `{ragg}` package
+
+```{r}
+# Nice and simple
+library("ragg")
+```
+
+1. Run `agg_png()` with the appropriate `scaling` factor
+
+1. Call (run) the `{ggplot2}` object
+
+1. Run `dev.off()` to export the image file
+
+---
+
+## The ragg::agg_png() workflow (II)
+
+.pull-left[
+
+1. Store your `{ggplot2}` chart as an object
+
+1. Load the `{ragg}` package
+
+1. Run `agg_png()` with the appropriate `scaling` factor
+
+]
+
+.pull-right[
+
+Our chart needs to be viewed at 3 times the normal distance, so use `scaling = 3`:
+
+```{r, eval=FALSE}
+agg_png(
+  "gg_bechdel_scaling_3.png",
+  width = 59.45,
+  height = 42.05,
+  units = "cm", 
+  res = 300, 
+  scaling = 3)
+```
+
+This *prepares* R to start creating a .png image at the path you specified.
+
+Technically this creates an **invisible** copy of an object.
+
+]
+
+---
+
+## The ragg::agg_png() workflow (III)
+
+.pull-left[
+
+1. Store your `{ggplot2}` chart as an object
+
+1. Load the `{ragg}` package
+
+1. Run `agg_png()` with the appropriate `scaling` factor
+
+1. Call (run) the `{ggplot2}` object
+
+]
+
+.pull-right[
+
+We've just setup R ready to create our image file.
+
+We now need to "populate" this with our `{ggplot2}` chart by calling it.
+
+```{r, eval=FALSE}
+gg_bechdel_0_75_billions
+```
+
+That's it! Done.
+
+]
+
+---
+
+## The ragg::agg_png() workflow (IV)
+
+.pull-left[
+
+1. Store your `{ggplot2}` chart as an object
+
+1. Load the `{ragg}` package
+
+1. Run `agg_png()` with the appropriate `scaling` factor
+
+1. Call (run) the `{ggplot2}` object
+
+1. Run `dev.off()` to export the image file
+
+]
+
+.pull-right[
+
+Now we finish writing out the image file with this command:
+
+```{r, eval=FALSE}
+dev.off()
+```
+
+Go check in your project - your image has been exported perfectly!
+
+]
+
+---
+
+## dev.off() is antiquated but necessary
+
+In the modern R landscape it's fairly rare to come across the `dev.*()` family of functions.
+
+`{ggplot2}` automagically handles "graphics device stuff", including when using the `ggsave()` function.
+
+But. The `{ragg}` package is designed for low-level graphics manipulation.
+
+<hr>
+<div style="background-color:pink">
+If you've forgotten to run `dev.off()` you'll face **VERY UNEXPECTED BEHAVIOUR**, including:
+
+- charts not appearing in the `plots` tab
+
+- the wrong chart being exported to your image file.
+</div>
+<hr>
+
+Is this worth the pain?
+
+> **YES**. It is radically simpler to upscale and downscale `{ggplot2}` charts with this workflow - it's what Thomas Lin Pedersen recommends!
+
+---
+
+## Sizing images in RMarkdown
+
+Controlling the size of **charts generated by chunks** depends on the output format:
+
+.pull-left[
+### output: html_document
+
+- Use out.height/out.width to set sizes in **pixels**
+
+````markdown
+```{r, out.height="450px"}`r ''`
+gg_some_chart
+```
+````
+
+
+]
+
+.pull-right[
+### output: pdf_document
+
+- Use out.height/out.width to set sizes in **inches**
+
+````markdown
+```{r, out.height="3in"}`r ''`
+gg_some_chart
+```
+````
+
+]
+
+---
+
+## Sizing images in RMarkdown
+
+Controlling the size of **charts generated by chunks** depends on the output format:
+
+.pull-left[
+### output: html_document
+
+- Use out.height/out.width to set sizes in **pixels**
+
+- Set image as a fraction of the screen with **%** 
+
+````markdown
+```{r, out.height="50%"}`r ''`
+gg_some_chart
+```
+````
+
+
+]
+
+.pull-right[
+### output: pdf_document
+
+- Use out.height/out.width to set sizes in **inches**
+
+- Set image as a fraction of the page with **\\\linewidth"** 
+
+````markdown
+```{r, out.width=".5\\linewidth"}`r ''`
+gg_some_chart
+```
+````
+
+]
+
+---
+
+## Sizing images in RMarkdown
+
+Controlling the size of **charts generated by chunks** depends on the output format:
+
+.pull-left[
+### output: html_document
+
+- Use out.height/out.width to set sizes in **pixels**
+
+- Set image as a fraction of the screen with **%** 
+
+]
+
+.pull-right[
+### output: pdf_document
+
+- Use out.height/out.width to set sizes in **inches**
+
+- Set image as a fraction of the page with **\\\linewidth"** 
+
+]
+
+<hr>
+
+A more flexible solution is to **set explicit image sizes by exporting charts with `{ragg}`** and then insert them into the .Rmd with `knir::include_graphics()`
+
+````markdown
+```{r}`r ''`
+knitr::include_graphics("img/gg_some_chart.png")
+```
+````
+
+---
+
+## Decoupling code chunks and images
+
+```{r plot-age-by-marital-histogram, fig.show='hide', message=FALSE, warning=FALSE}
+gss_cat %>% 
+  ggplot(aes(x = age)) +
+  geom_histogram() +
+  facet_wrap(~ marital) +
+  theme_gray(base_size = 20)
+```
+
+.pull-left[
+
+This slide looks like several others in my lecture notes but is hiding something fairly fancy.
+
+The output of the code chunk has been hidden and then deliberately placed in the right-hand column of the page.
+
+This neat trick uses `knitr::fig_chunk()` which I learned about [from Garrick Aden‑Buie](https://www.garrickadenbuie.com/blog/decouple-code-and-output-in-xaringan-slides/)
+
+The next slide shows this slide in verbatim RMarkdown
+
+]
+
+.pull-right[
+```{r echo=FALSE, message=FALSE, warning=FALSE, ref.label='plot-age-by-marital-histogram'}
+```
+]
+
+---
+
+````markdown
+```{r plot-age-histogram, fig.show='hide'}`r ''`
+gss_cat %>% 
+  ggplot(aes(x = age)) +
+  geom_histogram() +
+  facet_wrap(~ marital) +
+  theme_gray(base_size = 20)
+```
+````
+
+````
+.pull-left[
+
+(Explanatory text I've removed for ease of reading)
+
+]
+
+.pull-right[
+````
+````markdown
+```{r echo=FALSE, ref.label='plot-age-histogram'}`r ''`
+```
+````
+````
+]
+````
+
+.footnote[
+`.pull-left[]` and `.pull-right[]` are baked into RMarkdown and split the page 50:50 horizontally.
+]
+
+
+
+
+
+
+
+
+

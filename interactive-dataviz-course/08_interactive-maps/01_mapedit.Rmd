@@ -1,0 +1,108 @@
+---
+title: "Interactively modify shapefiles with mapedit"
+subtitle: "Interactive maps"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", 
+     "www/default-fonts.css", 
+         "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+# Where should we be?
+
+Please navigate to the following directory from the training materials:
+
+```{r, echo=TRUE,eval=FALSE}
+/example-data-projects/choropleth-from-esri-shapefiles
+```
+
+Please make sure you've opened this project by double-clicking on the .Rproj file in this directory.
+
+Let's create a new file called `mapedit-demo.R`
+
+---
+
+# Importing the shapefiles
+
+Which function do we use from `sf` for importing shapefiles?
+
+--
+```{r}
+library("sf")
+world_shapefiles <- read_sf("data/world-shape-files")
+```
+
+---
+
+# selectFeatures
+
+The `selectFeatures()` function allows the user to interactively select shapes from a shapefile through the use of a shiny app.
+
+This means we need to install:
+
+- `mapedit`
+- `shiny`
+
+---
+
+# selectFeatures trick
+
+There's a trick to using `selectFeatures`:
+
+> When you're finished with the shiny app it will return a new `sf` object - so **always** make an assignment.
+
+```{r, eval = FALSE}
+library("mapedit")
+
+selected_states <- shp_all_us_states %>%
+  selectFeatures()
+```
+
+---
+
+# editFeatures
+
+`editFeatures()` provides an interface for modifying `sf` objects of any type.
+
+As an example, let's convert `quakes` to an `sf` object again.
+
+---
+
+# quakes_sf
+
+...
+
+---
+
+# bounding box with editFeatures
+
+```{r, eval = FALSE}
+library("tidyverse")
+library("mapedit")
+quakes_sf <- quakes %>%
+  as_tibble() %>%
+  st_as_sf(coords = c("long", "lat"), crs = 4326) %>%
+  editFeatures()
+```
+
+---
+
+# mapview
+
+`mapview` is what the `mapedit` package uses inside of its Shiny app - it's very useful for quickly visualising an `sf` object:
+
+
+```{r, eval = FALSE}
+library("mapview")
+quakes_sf %>%
+  mapview()
+```
+
+

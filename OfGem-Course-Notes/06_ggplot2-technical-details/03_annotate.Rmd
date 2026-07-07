@@ -1,0 +1,265 @@
+---
+title: "ggplot2 Technical Details"
+subtitle: "Annotating charts with annotate() and more"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("gapminder")
+```
+
+# Not everything has to be in a data.frame...
+
+So far every time that we've built a {ggplot2} chart we've started with a `data.frame`.
+
+But sometimes you want to annotate a chart with just one (or a few) thing(s) ... and creating a `data.frame` for that feels excessive.
+
+.pull-left[
+```{r plot-single-point, fig.show='hide'}
+ggplot() +
+  annotate("point", 
+           x = 1, 
+           y = 1,
+           size = 40)
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='300px', ref.label="plot-single-point"}
+```
+]
+
+---
+
+## annotate(geom) (I)
+
+`annotate()` allows us to add **any** geom to a chart by specifying aesthetics as scalars<sup>1</sup> or vectors
+
+.pull-left[
+```{r plot-annotate-text, fig.show='hide'}
+ggplot() +
+  annotate(
+    "text",
+    x = c(1, 5, 10),
+    y = c(5, 5, 5),
+    label = c("1", "two", "3"),
+    size = 10)
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='300px', ref.label="plot-annotate-text"}
+```
+]
+
+.foonote[
+[1] This is the same unnecessarily convoluted language that you'll find in the documentation. A scalar argument is a single value instead of a vector of values.
+]
+
+---
+
+## annotate curved labels (I)
+
+We can create very fancy looking curved labels, but it requires several steps:
+
+.pull-left[ 
+Step 1. Store annotation coordinates
+
+```{r}
+starwars_annotation <- 
+  bechdel %>%
+  filter(title == "Star Wars") %>%
+  select(budget_2013, 
+         domgross_2013)
+```
+
+Step 2. Create the base chart
+
+```{r}
+gg_bechdel <- bechdel %>%
+  filter(!is.na(domgross_2013)) %>%
+  ggplot(
+    aes(x = budget_2013,
+        y = domgross_2013)) +
+  geom_point(
+    aes(colour = binary))
+```
+
+]
+
+.pull-right[
+```{r, echo=FALSE, dpi=150}
+bechdel %>%
+  filter(!is.na(domgross_2013)) %>%
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013)) +
+  geom_point(aes(colour = binary)) +
+  annotate(
+    geom = "curve",
+    xend = starwars_annotation$budget_2013 + 5e6,
+    yend = starwars_annotation$domgross_2013 - 5e6,
+    x = starwars_annotation$budget_2013 + 1e8,
+    y = starwars_annotation$domgross_2013 - 1e8,
+    curvature = -.3,
+    arrow = arrow(length = unit(2, "mm"))
+  ) +
+  annotate(
+    geom = "label",
+    x = starwars_annotation$budget_2013 + 1e8,
+    y = starwars_annotation$domgross_2013 - 1e8,
+    label = "Star Wars",
+    hjust = "left")
+```
+]
+
+---
+
+## annotate curved labels (II)
+
+Add the curve
+
+```{r}
+gg_bechdel <- gg_bechdel +
+  annotate(
+    geom = "curve",
+    xend = starwars_annotation$budget_2013 + 5e6,
+    yend = starwars_annotation$domgross_2013 - 5e6,
+    x = starwars_annotation$budget_2013 + 1e8,
+    y = starwars_annotation$domgross_2013 - 1e8,
+    curvature = -.3,
+    arrow = arrow(length = unit(2, "mm"))
+  )
+gg_bechdel
+```
+
+---
+
+## annotate curved labels (II)
+
+Add the label
+
+```{r}
+gg_bechdel +
+  annotate(
+    geom = "label",
+    x = starwars_annotation$budget_2013 + 1e8,
+    y = starwars_annotation$domgross_2013 - 1e8,
+    label = "Star Wars",
+    hjust = "left")
+```
+
+
+---
+
+## geom_hline() and geom_vline()
+
+```{r plot-bechdel-lines, fig.show='hide', message=FALSE, warning=FALSE}
+bechdel %>% 
+  ggplot(aes(x = budget_2013,
+             y = domgross_2013)) +
+  geom_point() +
+  geom_hline(yintercept = c(5e8, 1.5e9)) +
+  geom_vline(xintercept = c(1e8, 3e8),
+             linetype = 2) +
+  theme_gray(base_size = 18)
+```
+
+.pull-left[
+There are two more geoms that work without `data.frame` that are incredibly useful; `geom_hline()` and `geom_vline()`
+]
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='300px', ref.label="plot-bechdel-lines", dpi=150}
+```
+]
+
+---
+background-color: #def3f7
+
+# `r emo::ji("warning")` Where should we be?
+<p style='color:purple;margin-top:-40px'>You should be in the <strong>multiple-dataset-ggplot2-charts</strong> project</p>
+
+1. Open the `financial-crises.R` file
+
+1. So far your chart should look like this:
+
+```{r, echo=FALSE, dpi=150, out.height='400px'}
+continental_gdp <- gapminder %>% 
+  group_by(year, continent) %>% 
+  summarise(mean_gdpPercap = mean(gdpPercap)) %>% 
+  ungroup()
+financial_crises <- tribble(
+  ~crisis, ~start, ~end,
+  "International Debt Crisis", 1981, 1989,
+  "East Asian Economic Crisis", 1997, 2001
+)
+financial_crises
+gg_continental_gdp <- continental_gdp %>% 
+  ggplot() +
+  geom_line(aes(x = year,
+                y = mean_gdpPercap,
+                color = continent)) +
+  geom_rect(data = financial_crises,
+            aes(xmin = start, xmax = end,
+                ymin = -Inf, ymax = Inf
+               ),
+            alpha = 0.6)
+
+gg_continental_gdp +
+  geom_text(
+    data = financial_crises,
+    aes(x = start - 1,
+        y = 15000,
+        label = crisis),
+    size = 5,
+    angle = 90
+    ) +
+  theme_gray(base_size = 18) +
+  theme(plot.background = element_rect(fill = "#def3f7"),
+        legend.background = element_rect(fill = "#def3f7"))
+```
+
+---
+
+## Exercise
+
+Add the following information to your chart using `geom_vline()` and `annotate()`:
+
+- "Black Monday" occured in 1987
+
+- The "Global Financial Crisis" started in 2007
+
+---
+
+## My solution
+
+```{r, echo=FALSE, dpi=150, out.height='500px'}
+continental_gdp %>% 
+  ggplot() +
+  geom_line(aes(x = year,
+                y = mean_gdpPercap,
+                color = continent)) +
+  geom_rect(data = financial_crises,
+            aes(xmin = start, xmax = end,
+                ymin = -Inf, ymax = Inf),
+            alpha = 0.6) +
+  geom_text(data = financial_crises,
+            aes(x = start - 1,
+                y = 15000,
+                label = crisis),
+            angle = 90) +
+  annotate("text", x = c(1986, 2006), y = 15000, label = c("Black Monday", "Global Financial Crisis"), angle = 90) +
+  geom_vline(xintercept = c(1987, 2007))
+```
+

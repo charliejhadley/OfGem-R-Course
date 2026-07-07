@@ -1,0 +1,110 @@
+---
+title: "Choropleth with leaflet"
+subtitle: "Interactive maps"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", 
+     "www/default-fonts.css", 
+         "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+We're going to create this choropleth with leaflet:
+
+```{r message=FALSE, warning=FALSE, echo = FALSE}
+library("tidyverse")
+library("leaflet")
+library("gapminder")
+library("sf")
+
+world_shapefiles <- read_sf("data/world-shape-files")
+
+colnames(world_shapefiles) <- make.names(tolower(colnames(world_shapefiles)))
+
+gapminder_2007 <- gapminder %>%
+  filter(year == max(year))
+
+world_gapminder_2007 <- world_shapefiles %>%
+  left_join(gapminder_2007, by = c("name" = "country"))
+
+palette_life_exp <- colorBin("Purples", world_gapminder_2007$lifeExp)
+
+library("webshot")
+
+lf_world_gapminder_2007 <- world_gapminder_2007 %>%
+  filter(name != "Antarctica") %>%
+  leaflet() %>%
+  addPolygons(fillColor = ~palette_life_exp(lifeExp),
+              fillOpacity = 1,
+              color = "black",
+              weight = 1,
+              label = ~name) %>%
+  addLegend(pal = palette_life_exp,
+            values = ~lifeExp, 
+            opacity = 1,
+            title = "Gapminder: <br>Life Expectancy in 2007",
+            na.label = "No data")
+
+htmlwidgets::saveWidget(lf_world_gapminder_2007,
+                        "lf_world_gapminder_2007.html",
+                        selfcontained = TRUE)
+foo <- webshot("lf_world_gapminder_2007.html",
+        "lf_world_gapminder_2007.png",
+        vwidth = "1000px",
+        vheight = "800px")
+knitr::include_graphics("lf_world_gapminder_2007.png")
+```
+
+---
+
+# Where should we be?
+
+Please navigate to the following directory from the training materials:
+
+```{r, echo=TRUE,eval=FALSE}
+/example-data-projects/choropleth-from-esri-shapefiles
+```
+
+Please make sure you've opened this project by double-clicking on the .Rproj file in this directory.
+
+Let's create a new file called `leaflet-choropleth.R`
+
+---
+
+# Gapminder
+
+The `gapminder` library contains the latest dataset from Hans Rosling's Gapminder Institute.
+
+```{r}
+library("gapminder")
+gapminder_2007 <- gapminder %>%
+  filter(year == max(year))
+```
+
+Let's combine this with the `world_shapefiles` using the `tidyverse`.
+
+---
+
+# Data processing steps
+
+- Import the shapefiles with `sf`
+
+- Combine `world_shapefiles` and `gapminder_2007` with `left_join`
+
+---
+
+# Data visualisation steps
+
+- Use `colorBin` to create a palette for the `lifeExp` column
+
+- Beautify the map
+
+
+
+

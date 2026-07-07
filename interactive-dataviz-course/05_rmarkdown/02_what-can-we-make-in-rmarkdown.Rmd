@@ -1,0 +1,113 @@
+---
+title: "RMarkdown and ggplot2"
+subtitle: "What can we make with RMarkdown?"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+# Output File Types
+
+There are three very different types of "document" we can output with the `rmarkdown` package:
+
+- PDF (for print and transportability)
+- HTML (for the web and mobile)
+- .docx (for when you're held hostage)
+
+Let's address each of these in turn.
+
+---
+
+# RMarkdown PDF
+
+RMarkdown relies on `LaTeX` to generate PDF, which means you need to install more stuff:
+
+- Windows users: [https://miktex.org/download](https://miktex.org/download)
+- Everyone else: [https://www.latex-project.org/get/](https://www.latex-project.org/get/)
+
+It's possible to build both PDF presentations and reports with RMarkdown.
+
+.pull-left[
+**Reports** (pdf_document)
+
+Practical format for short articles.
+]
+
+.pull-right[
+**Presentations** (beamer_presentation)
+
+Practical for presentations without interactive content.
+]
+---
+
+# Bookdown for long-form PDF
+
+RMarkdown was not built for the heavy-duty work of creating books - it has some issues surrounding enumeration and citations that are frustrating.
+
+We **highly recommend** that you use [`bookdown`](https://bookdown.org/yihui/bookdown/) if writing long-form documents rather than short articles.
+
+- `bookdown` was used to write the [R for Data Science](http://r4ds.had.co.nz/) book.
+- `bookdown` creates both a web (HTML) and print (PDF) version of your documents.
+
+<br>
+<br>
+<br>
+<a href='https://bookdown.org/yihui/bookdown/' target='_blank'><img src="images/bookdown-logo.png" width = "150px" align = "right"/></a>
+
+---
+
+# RMarkdown HTML
+
+The `rmarkdown` package allows us to create two types of HTML document:
+
+- `html_document`: A single web page
+- `slidy_presentation` & `ioslides_presentation`: Two different formats for creating a HTML presentation; a document split into slides.
+
+---
+
+# blogdown for websites
+
+The `blogdown` is an incredible package for creating a website (including a blog engine) directly from RMarkdown.
+
+Our website [visibledata.co.uk](https://visibledata.co.uk) was developed with `blogdown`.
+
+- Our website lives on GitHub: [https://github.com/visibledata/visibledata.github.io](https://github.com/visibledata/visibledata.github.io)
+
+- GitHub uses Hugo to generate our website (this service is called [Github Pages](https://pages.github.com/)).
+
+- We use [Netlify.com](http://netlify.com/) for continuous integration and beta-testing of our site on top of this.
+
+<a href='https://bookdown.org/yihui/blogdown/' target='_blank'><img src="images/blogdown-logo.png" width = "150px" align = "right"/></a>
+
+---
+
+# xaringan for beautiful slides
+
+The built-in RMarkdown HTML presentation formats (ioslides and slidey) have many limitations.
+
+The `xaringan` package allows beautiful and well-featured presentations to be written in RMarkdown.
+
+- These lecture slides are written exclusively in `xaringan`
+
+<a href='https://slides.yihui.name/xaringan/#1' target='_blank'><img src="images/xaringan-logo.svg" width = "150px" align = "right"/></a>
+
+---
+
+# Why xaringan?
+
+One of my favourite features is what it prevents me from doing.
+
+<br>
+
+There's a natural limit on how much content you can fit into a slide. 
+
+This is essentially how much stuff **you should fit on a slide**.
+
+This is why our live code and example code is included in separate files.

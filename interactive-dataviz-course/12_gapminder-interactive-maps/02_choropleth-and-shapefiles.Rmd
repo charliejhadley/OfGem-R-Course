@@ -1,0 +1,328 @@
+---
+title: "Choropleth and Shapefiles"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlight: haddock
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+## Choropleth maps
+
+Choropleth is the technical name for "shaded area maps".
+
+.pull-left[
+
+This choropleth displays only **shapefiles**.
+
+<center>
+```{r, echo=FALSE, out.height="300px", out.width="300px", cache=TRUE}
+library("sf")
+library("tidyverse")
+library("leaflet")
+library("rnaturalearthdata")
+
+
+world_sf <- countries110 %>%
+  st_as_sf()
+colnames(world_sf) <- tolower(colnames(world_sf))
+
+pal_continents <- colorFactor("Set2", unique(world_sf$continent))
+
+world_sf %>%
+  filter(!name == "Antarctica") %>%
+  leaflet() %>%
+  addPolygons(fillColor = ~pal_continents(continent),
+              label = ~name,
+              fillOpacity = 1,
+              weight = 1,
+              color = "black")
+```
+</center>
+]
+
+
+.pull-right[
+
+This choropleth displays **shapefiles** on top of **map tiles** (from Open StreetMap)
+
+<center>
+```{r, echo=FALSE, out.height="300px", out.width="300px", cache=TRUE}
+library("sf")
+library("tidyverse")
+library("leaflet")
+library("rnaturalearthdata")
+
+
+world_sf <- countries110 %>%
+  st_as_sf()
+colnames(world_sf) <- tolower(colnames(world_sf))
+
+africa_sf <- world_sf %>%
+  filter(!name == "Antarctica") %>%
+  filter(continent == "Africa") 
+
+pal_pop_est <- colorNumeric("Purples", unique(africa_sf$pop_est))
+
+africa_sf %>%
+  leaflet() %>%
+  addProviderTiles(providers$OpenStreetMap) %>%
+  addPolygons(fillColor = ~pal_pop_est(pop_est),
+              label = ~name,
+              fillOpacity = 0.7,
+              weight = 1,
+              color = "black")
+```
+</center>
+]
+
+---
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Augmenting shapefiles with additional data
+<p style='color:purple;margin-top:-40px'>SLIDE 1 OF 2</p>
+
+We're going to augment a set of shapefiles with additional data, which we'll then use to create interactive maps and eventually a Shiny app.
+
+.pull-left[
+
+#### Shapefiles
+
+Our shapefiles come from the `{rnaturalearthdata}` package, and are fully documented at [naturalearthdata.com](https://www.naturalearthdata.com/)
+
+]
+
+.pull-right[
+#### Additional data
+
+[Gapminder.org](http://gapminder.org) was founded by Hans Rosling to gather, collate and spread data relating to global development.
+
+The `gapminder` package collects some of the most famous data from this foundation.
+
+]
+
+---
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Setting up data processing
+<p style='color:purple;margin-top:-40px'>SLIDE 1 OF 5</p>
+
+- Create a **new** project called "gapminder-choropleth" 
+
+- Create a new script file `data-processing.R`
+
+---
+
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Setting up data processing
+<p style='color:purple;margin-top:-40px'>SLIDE 2 OF 5</p>
+
+Load the following packages in your `data-processing.R` file:
+
+```{r, eval=FALSE}
+library("tidyverse")
+library("rnaturalearthdata")
+library("gapminder")
+library("sf")
+```
+
+---
+
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Setting up data processing
+<p style='color:purple;margin-top:-40px'>SLIDE 3 OF 5</p>
+
+`{rnaturalearthdata}`'s data is in `{sp}` format.
+
+- Convert it to `{sf}` as follows:
+
+```{r, eval=FALSE}
+world_sf <- countries110 %>%
+  st_as_sf()
+```
+
+Annoyingly, the column names are capitalised. It's a good idea to standardise colnames to lowercase, as that's the general convention in the R community.
+
+- Replace the column names with lowercase versions:
+
+```{r}
+colnames(world_sf) <- tolower(colnames(world_sf))
+```
+
+---
+
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Setting up data processing
+<p style='color:purple;margin-top:-40px'>SLIDE 4 OF 5</p>
+
+The `{gapminder}` package contains data from 1952 - 2007.
+
+- Which **verb** from the tidyverse can we use to extract only data for the most recent year?
+
+--
+
+  - We can use the `filter()` function
+  
+```{r, eval=FALSE}
+gapminder %>% 
+  filter()
+```
+
+- What should we write inside the `filter` to filter to, a) return records from 2007 and b) return records from the most recent year?
+
+--
+
+.pull-left[
+
+```{r, eval=FALSE}
+gapminder %>% 
+  filter(year == 2007)
+```
+
+]
+
+.pull-right[
+
+```{r, eval=FALSE}
+gapminder %>% 
+  filter(year == max(year))
+```
+
+]
+
+---
+
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Setting up data processing
+<p style='color:purple;margin-top:-40px'>SLIDE 5 OF 5</p>
+
+Let's be explicit and create a 2007 version of our gapminder data.
+
+The top of your `data-processing.R` should look something like this.
+```{r, eval=TRUE}
+library("tidyverse")
+library("rnaturalearthdata")
+library("gapminder")
+library("sf")
+
+world_sf <- countries110 %>%
+  st_as_sf()
+colnames(world_sf) <- tolower(colnames(world_sf))
+
+gapminder_2007 <- gapminder %>%
+  filter(year == 2007)
+```
+
+---
+
+## Country names are messy
+
+Working with GIS data is further complicated by human politics and regionalised spellings.
+
+- What suggestions do you have for filtering country names that appear in `gapminder_2007` but in `world_sf`?
+
+--
+
+My preferred way to do this would be as follows:
+
+```{r}
+gapminder_2007 %>%
+  filter(!country %in% world_sf$name) %>%
+  head()
+```
+
+---
+## countrycode
+
+The `{countrycode}` package radically simplifies our lives when standardising country data.
+
+```{r}
+library("countrycode")
+countrycode("Bosnia and Herzegovina",
+            origin = "country.name",
+            destination = "iso3c")
+```
+
+```{r}
+countrycode("BIH",
+            origin = "iso3c",
+            destination = "country.name")
+```
+---
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Standardising country names
+<p style='color:purple;margin-top:-40px'>SLIDE 1 OF X</p>
+
+- Load the `{countrycode}` package in your `data-processing.R` script.
+
+- Which verb from the tidyverse do we use to modify/create columns?
+
+--
+
+```{r, eval=FALSE}
+gapminder_2007 %>%
+  mutate(___ = ___)
+```
+
+
+- Complete the function and update the dataset:
+
+--
+
+```{r, eval = TRUE}
+gapminder_2007 <- gapminder_2007 %>%
+  mutate(iso3c = countrycode(country, 
+                             origin = "country.name",
+                             destination = "iso3c"))
+```
+
+---
+
+## Joining with dplyr
+
+The `{dplyr}` library provides all of the functionality of SQL + a LOT more.
+
+As with SQL, there are many functions for **joining** datasets.
+
+RStudio provides an excellent 2-page cheatsheet on `{dplyr}` that includes diagrams of the four different joins available.
+
+---
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Joining our datasets
+<p style='color:purple;margin-top:-40px'>SLIDE 1 OF X</p>
+
+- Join our two datasets in your `data-processing.R` script 
+
+```{r}
+gapminder_sf_2007 <- world_sf %>%
+  left_join(gapminder_2007,
+            by = c("iso_a3" = "iso3c"))
+```
+
+This is the dataset we'll use in our data visualisations and Shiny apps.
+
+.footnote[
+[1] If we've got time, let's check this data is as clean as think it should be...
+]
+
+
+
+
+
+

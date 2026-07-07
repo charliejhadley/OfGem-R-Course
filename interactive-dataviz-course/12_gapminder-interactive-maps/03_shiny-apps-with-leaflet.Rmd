@@ -1,0 +1,255 @@
+---
+title: "Where can you deploy Shiny apps?"
+author: "Charlie Joey Hadley"
+params: 
+  r_version: "3.6.0"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlight: haddock
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+
+# What we'll cover
+
+- "Where can you deploy Shiny apps?"
+
+- "Deploying to shinyapps.io"
+
+- "Working with Shiny Server"
+
+---
+class: center, middle, inverse
+<!------------------------------------ NEW CHAPTER -------------------------->
+
+# "Where can you deploy Shiny apps?"
+
+---
+
+## Sharing your Shiny apps
+
+Until now we've been running Shiny apps on our local machines.
+
+We could share these apps with others by emailing around the code, but that's cumbersome and doesn't fit many use cases.
+
+To share your app with others (or to get others to **use** the app) you must deploy the app from your local machine to a server running the Shiny Server application.
+
+---
+
+## shinyapps.io vs self-hosting
+
+Self-hosting means running your own server infrastructure upon which the Shiny Server application is installed, and managing all the associated fluff<sup>1</sup>
+
+.pull-left[
+### shinyapps.io
+- Requires zero server maintenance
+- Managed by RStudio
+- Uses a freemium license model
+]
+
+.pull-right[
+### self-hosted
+- Requires servers to be set-up
+- Needs internal maintenance
+- Open Source and commercial licensing available
+]
+
+.footnote[
+[1] This is usually handled by your IT department, RStudio make available all of the documentation they'll need - they should only complain the average amount.
+]
+
+---
+class: center, middle, inverse
+<!------------------------------------ NEW CHAPTER -------------------------->
+
+# Deploying to Shinyapps.io
+
+---
+
+## shinyapps.io pricing
+
+[shinyapps.io](http://shinyapps.io) uses a freemium pricing model.
+
+We're going to use the free tier to demonstrate how to deploy Shiny apps to the service.
+
+Free accounts are perpetual (there's no "free trial") and useful for experimenting.
+
+<hr>
+
+#### Could we use the free version?
+
+Unlikely. For two reasons:
+
+- Severely limited resources
+
+- In general, [shinyapps.io](http://shinyapps.io) doesn't usually suit commercial projects. More infor on why later.
+
+---
+
+## "Active hours" on shinyapps.io
+
+Each tier of the [shinyapps.io](http://shinyapps.io) service comes with a different number of **active hours**, they're consumed while a Shiny app is open and being interacted with by an end user.
+
+Let's walk through how these hours are consumed:
+
+- No one has visited your app in days
+
+- Jo visits the app (or a page displaying the app)
+
+- Active hours immediately start being consumed
+
+- Jo uses the app for 5 minutes, then switches tabs and forgets about the app<sup>1</sup>
+
+- After 15 minutes of idleness, the app disconnects and the countdown finishes.
+
+Conclusion: 20mins of active hours have been consumed.
+
+.footnote[
+[1] Don't worry, they got what they needed 
+]
+
+---
+
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Setting up a shinyapps.io account
+<p style='color:purple;margin-top:-40px'>SLIDE 1 OF 2</p>
+
+
+.pull-left[
+1. Register for a free account at [shinyapps.io](http://shinyapps.io)
+
+<center><img src='images/register-shinyapps-email.png' width='250px'></img></center>
+]
+
+.pull-right[
+2\. Choose the URL your Shiny apps will be deployed to 
+<br>
+<center><img src='images/register-shinyapps-url.png' width='350px'></img></center>
+]
+
+---
+
+background-color: #def3f7
+
+## `r emo::ji("memo")` Task: Setting up a shinyapps.io account
+<p style='color:purple;margin-top:-40px'>SLIDE 2 OF 2</p>
+
+1. Inside of RStudio, install the `{rsconnect}` package
+
+1. Copy your API token from the website and paste it into your RStudio console.
+
+<center>
+<img src='images/copy-shinyapps-secret.png' width='500px'></img>
+</center>
+
+---
+
+## How to deploy apps to shinyapps.io?
+
+Now that RStudio is connected to our shinyapps.io account, we have two options for deploying our apps:
+
+.pull-left[
+
+#### Interactively
+
+While you're running a Shiny app on your machine, lick the "publish" button.
+
+<img src='images/deploy-button.png'></img>
+
+- Useful while working on the app
+
+- No need to write code
+
+]
+
+.pull-right[
+
+#### Programmatically
+
+To deploy apps via code, use the `deployApp()` function.
+
+```{r, eval=FALSE}
+library("rsconnect")
+deployApp("shiny-app")
+```
+
+- Useful if apps need to be deployed/updated on a schedule/in response to an event.
+
+- Useful for deploying multiple apps at once
+
+]
+
+---
+class: center, middle, inverse
+<!------------------------------------ NEW CHAPTER -------------------------->
+
+# Working with Shiny Server
+
+---
+
+## What is Shiny Server?
+
+Shiny Server is an application that's installed on a server so that Shiny apps can be hosted on said server.
+
+For those experienced with bash, installing it is achieved with:
+
+```{bash, eval=FALSE}
+wget https://download2.rstudio.org/rstudio-server-1.1.442-amd64.deb
+sudo gdebi rstudio-server-1.1.442-amd64.deb
+```
+
+Shiny Server can be installed on any server capable of running a Linux virtual machine<sup>1</sup>
+
+.footnote[
+[1] This includes most popular VPS services, including; AWS, DigitalOcean, Google Cloud Plartform, and Microsoft Azure.
+
+[2] 
+]
+
+---
+
+## Pay for the product or pay for the work
+
+A free and Open Source version of Shiny Server is available, however it is unlikely to fully meet commercial user's requirements out-of-the-box (you'll need IT to do some work for you).
+
+Commercial users will likely have to pay up front<sup>1</sup> or in future development resources.
+
+.pull-left[
+
+### Free: Open Source Shiny Server
+
+- No built-in user authentification
+
+- No built-in admin features
+
+- No support
+
+]
+
+.pull-right[
+
+### Subscription: Shiny Server Pro
+
+- Built-in LDAP authentification
+
+- Built-in admin dashboards
+
+- Commercial support
+
+]
+
+.footnote[
+[1] Please see RStudio's website for pricing: [rstudio.com/pricing/individual-products/](https://www.rstudio.com/pricing/individual-products/)
+]
+
+---
+
+# 

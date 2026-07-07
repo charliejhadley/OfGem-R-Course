@@ -1,0 +1,91 @@
+---
+title: "Two halves of a Shiny app"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", "www/default-fonts.css", "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+# Two halves of a Shiny app
+
+Shiny apps have two distinct parts to them:
+
+<br>
+
+.pull-left[
+
+What the user sees.
+
+<br>
+
+This is called the **UI** (user interface), or the **client-side** part of the app.
+
+]
+
+.pull-right[
+
+What the app does.
+
+<br>
+
+This is the **server side** of the app, where R code is run.
+
+]
+
+---
+
+# Splitting your **ui** and **server** components (I)
+
+Many introductory Shiny courses show learners how to create Shiny apps using the following structure:
+
+```{r, eval=FALSE}
+library("shiny")
+
+ui <- fluidPage()
+server <- function(input, output, server){
+  serverStuff()
+}
+
+shinyApp(ui, server)
+```
+
+Unfortunately, beyond toy examples this will become unwiedly and confusing. 
+
+In programming there's a principle of "separation of concerns", which we follow by creating two files
+
+- server.R
+- ui.R
+
+---
+
+# Splitting your **ui** and **server** components (II)
+
+Whenever you want to start creating a Shiny app, start a new RStudio Project and add the following two files:
+
+`ui.R`<sup>1</sup>
+
+```{r, eval = FALSE}
+# Load any CSS, JavaScript or HTML dependencies you need here
+fluidPage()
+```
+
+`server.R`
+
+```{r, eval = FALSE}
+# Load packages and datasets here
+function(input, output, session){
+  # Write any code that depends on user interaction, 
+  # R code or server-side changes here.
+}
+```
+
+.footnote[
+[1] If you've never done web dev before, don't worry about the definitions of CSS/JavaScript/HTML. All necessary explanations will be provided later in the course.
+[2] The nature of fluidPage() will be explained later in this section.
+]

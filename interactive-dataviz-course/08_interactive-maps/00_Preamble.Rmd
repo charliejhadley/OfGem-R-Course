@@ -1,0 +1,43 @@
+---
+title: "Reproducible Data Science and Dataviz with R and the Tidyverse"
+subtitle: "Interactive maps"
+output:
+  xaringan::moon_reader:
+    css: ["www/visible-data-style.css", 
+     "www/default-fonts.css", 
+         "www/default.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+editor_options: 
+  chunk_output_type: console
+---
+
+# Recap on GIS
+
+Earlier in the course we introduced the `sf` package for working with GIS data.
+
+There are `htmlwidget` tools which allow us to interactively process `sf` objects, in addition to visualising them.
+
+Remember that if you come across examples using non-sf data structures, you'll have an easier time if you try and convert your workflow to `sf`.
+
+---
+
+# What are we going to cover?
+
+- Interactively modifying shapefiles with `mapedit`
+
+- Quickly visualising `sf` objects with `mapview`
+
+- Designing interactive choropleth with `leaflet`
+
+---
+
+# What won't we cover?
+
+The `leaflet` library only covers basic features of the underlying JavaScript library.
+
+The `leaflet.extras` package provides additional tools you might find useful - [https://bhaskarvk.github.io/leaflet.extras/](https://bhaskarvk.github.io/leaflet.extras/).
+

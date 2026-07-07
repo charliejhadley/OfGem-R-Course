@@ -1,0 +1,352 @@
+---
+title: "Ordering {ggplot2} with factors"
+subtitle: "{forcats} and {ggplot2}"
+author: "Charlie Joey Hadley"
+output:
+  xaringan::moon_reader:
+    css: ["www/default.css", "www/default-fonts.css", "www/visible-data-style.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: true
+      beforeInit: "https://platform.twitter.com/widgets.js"
+editor_options: 
+  chunk_output_type: console
+---
+```{r, include=FALSE}
+library("tidyverse")
+library("fivethirtyeight")
+library("gghighlight")
+library("gapminder")
+library("patchwork")
+```
+
+# Ordering stacked bar charts 
+
+We're going to use `{forcats}` to fiddle around with the stacked bar chart from before.
+
+<center>
+```{r, echo=FALSE, dpi=150, out.height='450px'}
+party_marital_split <- gss_cat %>% 
+  count(partyid, marital, 
+        name = "n_marital_in_party") %>% 
+  group_by(partyid) %>% 
+  mutate(total_in_party = sum(n_marital_in_party)) %>% 
+  ungroup()
+
+
+gg_party_marital_fct_reorder <- party_marital_split %>% 
+  mutate(partyid = fct_reorder(partyid, total_in_party)) %>% 
+  mutate(marital = fct_reorder(marital, n_marital_in_party)) %>% 
+  ggplot(aes(x = n_marital_in_party,
+             y = partyid,
+             fill = marital)) +
+  geom_col() +
+  theme_gray(base_size = 12) +
+  guides(fill = guide_none()) +
+  labs(x = "", y = "")
+
+gg_party_marital_fct_recode <- gss_cat %>% 
+  select(partyid, marital) %>% 
+  mutate(partyid = fct_recode(partyid, 
+                              "Democrat" = "Not str democrat",
+                              "Democrat" = "Strong democrat",
+                              "Republican" = "Not str republican",
+                              "Republican" = "Strong republican",
+                              "Independent" = "Ind,near dem",
+                              "Independent" = "Ind,near rep")) %>% 
+  group_by(partyid) %>% 
+  mutate(total_in_party = n()) %>% 
+  group_by(partyid, marital) %>% 
+  mutate(n_marital_in_party = n()) %>% 
+  ungroup() %>% 
+  mutate(partyid = fct_reorder(partyid, total_in_party)) %>% 
+  mutate(marital = fct_reorder(marital, n_marital_in_party)) %>% 
+  ggplot(aes(x = n_marital_in_party,
+             y = partyid,
+             fill = marital)) +
+  geom_col() +
+  theme_gray(base_size = 12) +
+  guides(fill = guide_legend(reverse = TRUE)) +
+  labs(x = "", y = "")
+
+gg_party_marital_lump <- gss_cat %>% 
+  select(partyid, marital) %>% 
+  mutate(partyid = fct_lump(partyid, 5, other_level = "Other / Unaffiliated")) %>%
+  mutate(marital = fct_lump(marital, 3, other_level = "Other")) %>%
+  group_by(partyid, marital) %>% 
+  mutate(n_marital_in_party = n()) %>% 
+  group_by(partyid) %>% 
+  mutate(total_in_party = sum(n_marital_in_party)) %>% 
+  ungroup() %>% 
+  mutate(partyid = fct_reorder(partyid, total_in_party),
+         partyid = fct_relevel(partyid, "Other / Unaffiliated", after = 0)) %>% 
+  mutate(marital = fct_reorder(marital, n_marital_in_party)) %>% 
+  ggplot(aes(x = n_marital_in_party,
+             y = partyid,
+             fill = marital)) +
+  geom_col() +
+  theme_gray(base_size = 12) +
+  guides(fill = guide_legend(reverse = TRUE)) +
+  labs(x = "", y = "") +
+  gghighlight(partyid != "Other / Unaffiliated")
+
+(gg_party_marital_fct_reorder | gg_party_marital_fct_recode) / gg_party_marital_lump 
+```
+</center>
+
+---
+
+background-color: #def3f7
+
+# `r emo::ji("memo")` Task: Create a new project
+
+Let's create a new project to demonstrate how to use `{forcats}` with `{ggplot2}`.
+
+1. Create a new project called `ggplot2-and-forcats`
+
+1. Create a new script file called something like `party-marital-charts.R`
+
+1. Load the following packages at the top of your script:
+
+```{r, eval=FALSE,include=TRUE}
+library("tidyverse")
+```
+
+---
+
+## Ordering the y-axis
+
+Let's start by ordering the y-axis of the chart.
+
+.pull-left[
+```{r, echo=FALSE}
+party_marital_split %>% 
+  # mutate(partyid = fct_reorder(partyid, total_in_party)) %>% 
+  # mutate(marital = fct_reorder(marital, n_marital_in_party)) %>% 
+  ggplot(aes(x = n_marital_in_party,
+             y = partyid,
+             fill = marital)) +
+  geom_col()
+```
+]
+
+.pull-right[
+```{r, echo=FALSE}
+party_marital_split %>% 
+  mutate(partyid = fct_reorder(partyid, total_in_party)) %>% 
+  mutate(marital = fct_reorder(marital, n_marital_in_party)) %>% 
+  ggplot(aes(x = n_marital_in_party,
+             y = partyid,
+             fill = marital)) +
+  geom_col()
+```
+]
+
+---
+
+## Let's take a look at the data
+
+.pull-left[
+```{r}
+gss_cat %>% 
+  count(partyid, marital)
+```
+]
+
+.pull-right[
+At the moment, the data doesn't contain enough information to order the `partyid` column.
+]
+
+We need to use `group_by()` and `mutate()` to add a new column.
+
+---
+
+## group_by()
+
+`group_by()` is an extremely useful and powerful function for working with hierarchical datasets... which exactly describes stacked bar charts.
+
+Always use this workflow for `group_by()`
+
+.pull-left[
+
+1. Setup the hierarchy with `group_by()`
+
+1. Add/manipulate columns with either `mutate()` or `summarise()`
+
+1. Remove the groups **as soon as you're done** with `ungroup()`
+
+]
+
+--
+
+.pull-right[
+```{r}
+party_marital_split <- 
+  gss_cat %>% 
+  count(partyid, marital) %>% 
+  group_by(partyid) %>% 
+  mutate(total_in_party = sum(n)) %>% 
+  ungroup()
+```
+]
+
+---
+
+## fct_reorder()
+
+```{r plot-ordered-party, fig.show='hide'}
+party_marital_split %>% 
+  mutate(partyid = fct_reorder(partyid, total_in_party)) %>% 
+  ggplot(aes(x = n,
+             y = partyid,
+             fill = marital)) +
+  geom_col()
+```
+
+.pull-left[
+`fct_reorder()` allows us to order the levels in a factor by another column.
+
+What code do we need to add to order the `marital` variable?
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='300px', ref.label="plot-ordered-party"}
+```
+]
+
+---
+
+#### Manually changing levels with fct_recode()
+
+```{r plot-recoded-parties, fig.show='hide'}
+party_marital_split %>% 
+  mutate(partyid = fct_recode(partyid, 
+                              "Democrat" = "Not str democrat",
+                              "Democrat" = "Strong democrat",
+                              "Republican" = "Not str republican",
+                              "Republican" = "Strong republican")) %>% 
+  ggplot(aes(x = n,
+             y = partyid,
+             fill = marital)) +
+  geom_col()
+```
+
+.pull-left[
+It's often convenient to manually change levels in a factor to simplify charts. 
+
+This is achieved with `fct_recode()`.
+
+**What's an alternative `{dplyr}` method for solving this problem?**
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.height='250px', ref.label="plot-recoded-parties"}
+```
+]
+
+---
+
+## fct\_lump\_*()
+
+Often it's useful to lump together categories with a small number of members.
+
+There are four different tools provided to us by `{forcats}`:
+
+- `fct_lump_min()`
+
+- `fct_lump_prop()`
+
+- `fct_lump_n()`
+
+- `fct_lump_lowfreq()`
+
+---
+
+## Be careful of draws
+
+There's often going to be lumps of the same size, you'll need to explore different strategies to effectively communicate your message...
+
+```{r}
+lumped_starwars_species <- starwars %>% 
+  select(species) %>% 
+  mutate(species = fct_lump_n(species, 4, 
+                              other_level = "Other species")) %>% 
+  count(species)
+lumped_starwars_species
+```
+
+---
+
+## Your lumps aren't necessarily where you want them
+
+The `fct_lump_*()` functions add a new level at the very end of the factor's levels... but in horizontal bar charts that exactly what you don't want:
+
+.pull-left[
+```{r plot-lumped-starwars-species, fig.show='hide'}
+lumped_starwars_species %>% 
+  ggplot(aes(x = n,
+             y = species)) +
+  geom_col() +
+  theme_gray(base_size = 15)
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.width='450px', ref.label="plot-lumped-starwars-species"}
+```
+]
+
+---
+
+## fct_relevel() allows fine grain levelling
+
+The `fct_relevel()` function allows to set the **position** of specific levels... it's often convenient to combine this with `{gghighlight}`
+
+.pull-left[
+```{r plot-lumped-and-levelled-starwars-species, fig.show='hide'}
+lumped_starwars_species %>% 
+  mutate(species = fct_relevel(species, "Other species", after = 0)) %>% 
+  ggplot(aes(x = n,
+             y = species)) +
+  geom_col() +
+  gghighlight(species != "Other species") +
+  theme_gray(base_size = 15)
+```
+]
+
+.pull-right[
+```{r, echo=FALSE, message=FALSE, warning=FALSE, out.width='450px', ref.label="plot-lumped-and-levelled-starwars-species"}
+```
+]
+
+---
+
+## Challenge:
+
+Use all of these functions to create this chart:
+
+```{r echo=FALSE, message=FALSE, warning=FALSE, dpi=150, fig.dim=c(8, 3), out.width="100%"}
+gss_cat %>% 
+  select(partyid, marital) %>% 
+  mutate(partyid = fct_lump(partyid, 5, other_level = "Other / Unaffiliated")) %>%
+  mutate(marital = fct_lump(marital, 3, other_level = "Other")) %>%
+  group_by(partyid, marital) %>% 
+  mutate(n_marital_in_party = n()) %>% 
+  group_by(partyid) %>% 
+  mutate(total_in_party = sum(n_marital_in_party)) %>% 
+  ungroup() %>% 
+  mutate(partyid = fct_reorder(partyid, total_in_party),
+         partyid = fct_relevel(partyid, "Other / Unaffiliated", after = 0)) %>% 
+  mutate(marital = fct_reorder(marital, n_marital_in_party)) %>% 
+  ggplot(aes(x = n_marital_in_party,
+             y = partyid,
+             fill = marital)) +
+  geom_col() +
+  theme_gray(base_size = 12) +
+  guides(fill = guide_legend(reverse = TRUE)) +
+  labs(x = "", y = "") +
+  gghighlight(partyid != "Other / Unaffiliated") +
+  theme_gray(base_size = 15)
+```
